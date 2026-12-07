@@ -82,6 +82,13 @@
   .story details a { color:var(--green); }
   .story ruby rt { color:#674b21; font-size:.65em; }
   @media(prefers-reduced-motion:reduce) { .celebration { animation:none; } }
+  .word-game .assistive-text {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .word-game .pill { min-width:48px; font-size:1.25rem; }
+  .word-game #status-icon { font-size:1.3rem; }
+  .word-game .status:has(#status-icon[hidden]) { min-height:0; margin:0; }
   [hidden] { display:none !important; }
   @media(max-width:680px) {
     .layout { grid-template-columns:1fr; gap:12px; margin-top:14px; }
@@ -102,14 +109,14 @@
     </section>
     <div class="layout">
       <nav id="modes" aria-label="选择练习"></nav>
-      <section class="panel" aria-labelledby="mode-title">
+      <section class="panel" id="exercise-panel" aria-labelledby="mode-title">
         <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
         <progress id="progress" aria-label="本项完成进度"></progress>
         <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3><div class="picture-clue" id="picture-clue" hidden></div><div class="sentence" id="sentence" hidden><span id="sentence-before"></span><span id="sentence-after"></span></div></div>
         <div class="actions"><button class="pill" id="listen">♫ 听题</button><button class="pill" id="hint">💡 提示</button></div>
         <div id="slots-home"><div class="slots" id="slots" aria-label="放入答案" hidden></div></div>
         <div class="choices" id="choices" aria-label="选项"></div>
-        <p class="status" id="status" role="status"></p>
+        <p class="status" id="status" role="status"><span id="status-icon" aria-hidden="true" hidden></span><span id="status-text"></span></p>
         <button class="pill" id="open-story" hidden>📖 听成语故事</button>
         <section class="story" id="story" aria-label="成语故事" hidden>
           <div class="story-art" id="story-art" aria-hidden="true"></div>
@@ -315,15 +322,20 @@ const modeButtons = lessons.map((lesson, index) => {
 
 el('modes').append(...modeOrder.map(index => modeButtons[index]));
 
-function report(message, error = false) {
-  el('status').textContent = message;
+function report(message, error = false, symbol = error ? '↻' : '✓') {
+  const compact = Boolean(item().sentence);
+  el('status-text').textContent = message;
+  el('status-icon').textContent = symbol;
+  el('status-icon').hidden = !compact || !message;
   el('status').classList.toggle('error', error);
 }
 
 function updateProgress() {
   const total = lessons[mode].items.length;
   const count = lessons[mode].items.filter((_, index) => completed.has(mode + ':' + index)).length;
-  el('counter').textContent = '第 ' + (positions[mode] + 1) + ' / ' + total + ' 题 · 已完成 ' + count;
+  const progressLabel = '第 ' + (positions[mode] + 1) + ' / ' + total + ' 题 · 已完成 ' + count;
+  el('counter').textContent = item().sentence ? (positions[mode] + 1) + ' / ' + total : progressLabel;
+  el('counter').setAttribute('aria-label', progressLabel);
   el('progress').max = total;
   el('progress').value = count;
   el('score').textContent = '★ ' + completed.size + ' / ' + keys.length + ' 颗星';
@@ -448,7 +460,12 @@ function start() {
   window.speechSynthesis?.cancel();
   const question = item();
   const sentence = el('sentence');
-  sentence.hidden = !question.sentence;
+  const compact = Boolean(question.sentence);
+  el('exercise-panel').classList.toggle('word-game', compact);
+  for (const id of ['mode-title', 'context', 'question', 'status-text', 'explanation', 'storage-note']) {
+    el(id).classList.toggle('assistive-text', compact);
+  }
+  sentence.hidden = !compact;
   if (question.sentence) {
     const [before, after] = question.sentence;
     el('sentence-before').textContent = before;
@@ -484,7 +501,19 @@ function start() {
     return icon;
   }));
   el('result').hidden = true;
-  el('next').textContent = positions[mode] === lessons[mode].items.length - 1 ? '回到本项第一题 ↺' : '下一题 →';
+  const last = positions[mode] === lessons[mode].items.length - 1;
+  const controls = [
+    ['listen', '🔊', '听题'],
+    ['hint', '💡', '提示'],
+    ['read', '🔊', '听完整答案'],
+    ['next', last ? '↺' : '→', last ? '回到本项第一题' : '下一题']
+  ];
+  for (const [id, icon, label] of controls) {
+    const control = el(id);
+    control.textContent = compact ? icon : id === 'next' ? label + ' ' + icon : icon + ' ' + label;
+    control.setAttribute('aria-label', label);
+    control.title = label;
+  }
   report('');
   updateProgress();
   renderPicks();
@@ -641,7 +670,7 @@ el('story-next').addEventListener('click', () => {
 });
 
 el('hint').addEventListener('click', () => {
-  report(item().hint);
+  report(item().hint, false, '💡');
   if (item().pictures && window.speechSynthesis) speak(item().hint);
 });
 el('listen').addEventListener('click', () => {
