@@ -164,9 +164,9 @@ const poem = (title, line, answer, distractors, hint, verses, detail) => ({
   label:title, detail:verses + '\n\n' + detail, speech:verses
 });
 const wordIcons = {购物:'🛒', 钓鱼:'🎣', 看书:'📚', 收玩具:'🧸', 看海:'🌊', 买苹果:'🍎', 玩沙子:'🏖️', 搭积木:'🧱', 做手工:'🎨', 踢球:'⚽'};
-const fillWord = (scene, picture, before, answer, after, choices, hint) => ({
+const fillWord = (scene, picture, before, answer, after, choices, hint, leadIn) => ({
   context:scene, prompt:'听一听，把词放进句子。', sentence:[before, after], answer, choices, hint,
-  pictures:[[picture, scene]], pictureChoices:wordIcons, listen:scene + '。' + before + '……' + after,
+  pictures:[[picture, scene]], pictureChoices:wordIcons, listen:leadIn + before + answer + after,
   label:before + answer + after, detail:'放进去的词是“' + answer + '”。', speech:before + answer + after
 });
 const storySources = {
@@ -261,14 +261,14 @@ const lessons = [
     pictureWord('水','shuǐ','🌊','流水','≈',['木','月'],'看水流怎么弯弯曲曲地往前走。“水”字里的笔画向不同方向伸开。')
   ]},
   {title:'词语归位', icon:'词', items:[
-    fillWord('🛒 出门购物','🛒','我们一起','购物','吧！',['钓鱼','看书'],'我们去商店买东西，这就叫购物。'),
-    fillWord('🏠 家里收玩具','🧸','我们一起','收玩具','吧！',['看海','买苹果'],'把积木和小车放回盒子里。'),
-    fillWord('🏫 学校图书角','📚','我们一起','看书','吧！',['钓鱼','玩沙子'],'这里有好多有图画的书。'),
-    fillWord('🏖️ 海边看风景','🌊','我们一起','看海','吧！',['做手工','收玩具'],'去看看海浪和海上的船。'),
-    fillWord('🎣 周末用鱼竿','🎣','我们一起','钓鱼','吧！',['购物','搭积木'],'看一看鱼竿，想想我们要做什么。'),
-    fillWord('✂️ 彩纸和画笔','🎨','我们一起','做手工','吧！',['看海','踢球'],'用彩纸做一只纸船。'),
-    fillWord('🧱 周末造一座桥','🧱','我们一起','搭积木','吧！',['买苹果','钓鱼'],'用一块块积木搭一座桥。'),
-    fillWord('🏖️ 小桶和小铲子','🏖️','我们一起','玩沙子','吧！',['看书','做手工'],'用小铲子把沙装进小桶。')
+    fillWord('🛒 出门购物','🛒','我们一起','购物','吧！',['钓鱼','看书'],'我们去商店买东西，这就叫购物。','家里的牛奶喝完了，苹果也只剩一个。'),
+    fillWord('🏠 家里收玩具','🧸','我们一起','收玩具','吧！',['看海','买苹果'],'把积木和小车放回盒子里。','刚才我们玩了积木和小汽车，地上有点乱。'),
+    fillWord('🏫 学校图书角','📚','我们一起','看书','吧！',['钓鱼','玩沙子'],'这里有好多有图画的书。','离上课还有几分钟，图书角有一本我们都喜欢的图画书。'),
+    fillWord('🏖️ 海边看风景','🌊','我们一起','看海','吧！',['做手工','收玩具'],'去看看海浪和海上的船。','我们到海边啦！站在这里就能看见海浪。'),
+    fillWord('🎣 周末用鱼竿','🎣','我们一起','钓鱼','吧！',['购物','搭积木'],'看一看鱼竿，想想我们要做什么。','鱼竿和鱼饵都准备好了，爸爸在湖边等我们。'),
+    fillWord('✂️ 彩纸和画笔','🎨','我们一起','做手工','吧！',['看海','踢球'],'用彩纸做一只纸船。','桌上有彩纸和胶水，我们可以做一张生日卡。'),
+    fillWord('🧱 周末造一座桥','🧱','我们一起','搭积木','吧！',['买苹果','钓鱼'],'用一块块积木搭一座桥。','小汽车过不了这条蓝纸河。盒子里有积木，我们可以给它搭一座桥。'),
+    fillWord('🏖️ 小桶和小铲子','🏖️','我们一起','玩沙子','吧！',['看书','做手工'],'用小铲子把沙装进小桶。','我们带了小桶和铲子，想在沙滩上做一座城堡。')
   ]}
 ];
 const modeOrder = [0,5,1,2,3,4];
