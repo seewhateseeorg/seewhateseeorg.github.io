@@ -61,6 +61,8 @@
   .result { background:#f5ecd3; padding:15px 18px; border-radius:14px; margin:12px 0; }
   .result strong { font-size:1.15rem; }
   .result p { margin:4px 0 0; white-space:pre-line; }
+  .language-links { display:flex; flex-wrap:wrap; gap:8px 20px; padding:16px 0 26px; border-top:1px solid var(--line); }
+  .language-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--green); font-weight:700; }
   [hidden] { display:none !important; }
   @media(max-width:680px) {
     .layout { grid-template-columns:1fr; gap:12px; margin-top:14px; }
@@ -98,6 +100,10 @@
       </section>
     </div>
   </main>
+  <footer><nav class="language-links" aria-label="切换练习方向">
+    <a href="./index.html">练习首页</a>
+    <a href="/phonics-word-game/index.html">切换到英语练习 →</a>
+  </nav></footer>
 </div>
 <script>
 'use strict';
