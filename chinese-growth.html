@@ -78,6 +78,8 @@
   .story { margin:14px 0; padding:14px; background:#f5ecd3; border-radius:14px; }
   .story-art { font-size:clamp(2rem,8vw,3rem); }
   .story p { margin:5px 0; }
+  .story details { margin-top:10px; font-size:.88rem; }
+  .story details a { color:var(--green); }
   .story ruby rt { color:#674b21; font-size:.65em; }
   @media(prefers-reduced-motion:reduce) { .celebration { animation:none; } }
   [hidden] { display:none !important; }
@@ -113,6 +115,7 @@
           <div class="story-art" id="story-art" aria-hidden="true"></div>
           <p id="story-line" aria-live="polite"></p><div class="choices" id="story-choices" hidden></div>
           <div class="actions"><button class="pill" id="story-listen">♫ 听这一幕</button><button class="pill" id="story-next">下一幕 →</button></div>
+          <details id="story-sources"><summary>给家长 · 故事出处与读音</summary><ul id="story-source-list"></ul></details>
         </section>
         <div class="result" id="result" hidden><span class="celebration" id="celebration" aria-hidden="true" hidden>⭐</span><div class="shape-pair" id="shape-pair" hidden></div><strong id="answer"></strong><p id="explanation"></p><button class="pill" id="read">♫ 听完整答案</button></div>
         <div class="actions">
@@ -159,6 +162,16 @@ const fillWord = (scene, picture, before, answer, after, choices, hint) => ({
   pictures:[[picture, scene]], pictureChoices:wordIcons, listen:scene + '。' + before + '……' + after,
   label:before + answer + after, detail:'放进去的词是“' + answer + '”。', speech:before + answer + after
 });
+const storySources = {
+  画蛇添足:[['中央纪委国家监委网站 · 《战国策·齐策二》故事', 'https://m.ccdi.gov.cn/content/8c/e6/28911.html']],
+  画龙点睛:[
+    ['湖州市档案馆 · 张僧繇画龙不点睛', 'https://daj.huzhou.gov.cn/dawh/rwls/dgp/20081119/i3926554.html'],
+    ['故宫博物院 · 张僧繇', 'https://www.dpm.org.cn/lemmas/241556.html'],
+    ['台湾教育部辞典 · 张僧繇读音', 'https://dict.revised.moe.edu.tw/dictView.jsp?ID=117030&la=0&powerMode=0']
+  ],
+  井底之蛙:[['中华人民共和国国防部网站 · 《庄子·秋水》故事', 'https://www.mod.gov.cn/gfbw/jmsd/4818550.html']],
+  守株待兔:[['中央纪委国家监委网站 · “株”的字义和典故', 'https://m.ccdi.gov.cn/content/b0/09/23145.html']]
+};
 const stories = {
   画蛇添足:[
     ['🖌️ 🐍 🧃','大家来比赛画蛇。谁先画好，谁就能喝这杯果汁！'],
@@ -172,7 +185,7 @@ const stories = {
   ],
   井底之蛙:[
     ['🕳️ 🐸','一只青蛙住在井里。它抬起头，只看见圆圆的一小片天。'],
-    ['🐸 🌤️','青蛙想：“天就这么大吧！”外面其实还有很大的天空。'],
+    ['🐸 🐢 🌊','有一天，一只海龟告诉青蛙：“井外还有很大很大的海！”青蛙听了，惊讶极了。'],
     ['🐸 🌎','只看到很小的一块，就以为自己什么都知道，可以用“井底之蛙”来形容。']
   ],
   一心一意:[
@@ -446,6 +459,7 @@ function start() {
   }
   el('open-story').hidden = !stories[question.label];
   el('story').hidden = true;
+  el('story-sources').open = false;
   el('celebration').hidden = true;
   storyIndex = 0;
   solved = false;
@@ -601,6 +615,23 @@ el('check').addEventListener('click', checkAnswer);
 el('open-story').addEventListener('click', () => {
   el('story').hidden = false;
   storyIndex = 0;
+  const references = storySources[item().label] || [];
+  const list = el('story-source-list');
+  list.replaceChildren(...references.map(([label, href]) => {
+    const row = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = label;
+    row.append(link);
+    return row;
+  }));
+  if (references.length === 0) {
+    const row = document.createElement('li');
+    row.textContent = '为本练习编写的生活小故事。';
+    list.append(row);
+  }
   renderStory();
 });
 el('story-listen').addEventListener('click', renderStory);
