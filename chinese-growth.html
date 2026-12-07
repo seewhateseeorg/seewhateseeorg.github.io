@@ -40,6 +40,12 @@
   .prompt { background:#f1f4e8; padding:18px; border-radius:14px; }
   .prompt p { margin:0; }
   .prompt h3 { margin:3px 0 0; font-size:clamp(1.2rem,4vw,1.63rem); overflow-wrap:anywhere; }
+  .picture-clue { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .picture-clue span { min-width:60px; min-height:60px; display:grid; place-items:center; padding:4px 8px; border-radius:12px; background:var(--white); font-size:2rem; }
+  .choice.picture-choice { display:grid; justify-items:center; min-width:76px; }
+  .choice-picture { font-size:1.9rem; line-height:1.3; }
+  .shape-pair { display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:2.1rem; }
+  .shape-pair .shape { color:#413e2b; font-family:serif; }
   .context { color:var(--muted); font-size:.9rem; }
   .actions,.choices,.slots { display:flex; flex-wrap:wrap; gap:8px; }
   .actions { margin:12px 0; }
@@ -63,6 +69,17 @@
   .result p { margin:4px 0 0; white-space:pre-line; }
   .language-links { display:flex; flex-wrap:wrap; gap:8px 20px; padding:16px 0 26px; border-top:1px solid var(--line); }
   .language-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--green); font-weight:700; }
+  .sentence { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:1.4rem; font-weight:750; margin-top:8px; }
+  .sentence .slots { display:inline-flex; margin:0; }
+  .sentence .slot { min-width:88px; font-size:1.2rem; }
+  .slot.matched { border-style:solid; border-color:#648e49; background:var(--leaf); }
+  .celebration { display:inline-block; font-size:1.7rem; margin-right:8px; animation:pop .65s ease-out; }
+  @keyframes pop { 0% { transform:scale(.45) rotate(-18deg); } 55% { transform:scale(1.4) rotate(10deg); } }
+  .story { margin:14px 0; padding:14px; background:#f5ecd3; border-radius:14px; }
+  .story-art { font-size:clamp(2rem,8vw,3rem); }
+  .story p { margin:5px 0; }
+  .story ruby rt { color:#674b21; font-size:.65em; }
+  @media(prefers-reduced-motion:reduce) { .celebration { animation:none; } }
   [hidden] { display:none !important; }
   @media(max-width:680px) {
     .layout { grid-template-columns:1fr; gap:12px; margin-top:14px; }
@@ -75,7 +92,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header><a href="./index.html">← 返回练习首页</a><span class="score" id="score">★ 0 / 24 颗星</span></header>
+  <header><a href="./index.html">← 返回练习首页</a><span class="score" id="score">★ 0 颗星</span></header>
   <main>
     <section class="hero">
       <div><h1>汉字小园</h1><p>拼汉字 · 说中文 · 学成语 · 读古诗</p></div>
@@ -86,12 +103,18 @@
       <section class="panel" aria-labelledby="mode-title">
         <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
         <progress id="progress" aria-label="本项完成进度"></progress>
-        <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3></div>
-        <div class="actions"><button class="pill" id="listen">♫ 听题</button><button class="pill" id="hint">看提示</button></div>
-        <div class="slots" id="slots" aria-label="汉字部件位置" hidden></div>
+        <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3><div class="picture-clue" id="picture-clue" hidden></div><div class="sentence" id="sentence" hidden><span id="sentence-before"></span><span id="sentence-after"></span></div></div>
+        <div class="actions"><button class="pill" id="listen">♫ 听题</button><button class="pill" id="hint">💡 提示</button></div>
+        <div id="slots-home"><div class="slots" id="slots" aria-label="放入答案" hidden></div></div>
         <div class="choices" id="choices" aria-label="选项"></div>
         <p class="status" id="status" role="status"></p>
-        <div class="result" id="result" hidden><strong id="answer"></strong><p id="explanation"></p><button class="pill" id="read">♫ 听完整答案</button></div>
+        <button class="pill" id="open-story" hidden>📖 听成语故事</button>
+        <section class="story" id="story" aria-label="成语故事" hidden>
+          <div class="story-art" id="story-art" aria-hidden="true"></div>
+          <p id="story-line" aria-live="polite"></p><div class="choices" id="story-choices" hidden></div>
+          <div class="actions"><button class="pill" id="story-listen">♫ 听这一幕</button><button class="pill" id="story-next">下一幕 →</button></div>
+        </section>
+        <div class="result" id="result" hidden><span class="celebration" id="celebration" aria-hidden="true" hidden>⭐</span><div class="shape-pair" id="shape-pair" hidden></div><strong id="answer"></strong><p id="explanation"></p><button class="pill" id="read">♫ 听完整答案</button></div>
         <div class="actions">
           <button class="pill primary" id="check" disabled>检查答案</button>
           <button class="pill" id="next">下一题 →</button>
@@ -112,18 +135,62 @@ const character = (word, pinyin, parts, distractors, clue, tip, detail) => ({
   prompt:clue, hint:tip, answer:word, label:word + ' · ' + pinyin, parts,
   choices:distractors, detail, speech:word + '。' + detail
 });
-const dialogue = (scene, line, answer, distractors, hint, detail) => ({
+const dialogue = (scene, line, answer, distractors, hint, detail, picture) => ({
   context:scene + ' · 选一句合适的回答', prompt:line, answer, choices:distractors,
-  hint, detail, speech:line + '。' + answer
+  hint, detail, speech:line + '。' + answer, pictures:picture ? [[picture, scene]] : []
 });
-const idiom = (phrase, line, answer, distractors, hint, detail) => ({
-  context:'补全成语', prompt:line, answer, choices:distractors, hint, label:phrase,
-  detail, speech:phrase + '。' + detail
+const idiom = (phrase, line, answer, distractors, hint, detail, pictures, pictureChoices, listen) => ({
+  context:'看图补成语', prompt:line, answer, choices:distractors, hint, label:phrase,
+  detail, speech:phrase + '。' + detail, pictures, pictureChoices, listen
+});
+const pictureWord = (word, pinyin, picture, name, outline, choices, detail) => ({
+  context:'看图认字 · 听一听，点一个字', prompt:'图里是什么？', pictures:[[picture, name]],
+  listen:'看这张图，找一找它是哪个字。' + name + '。', hint:detail,
+  answer:word, choices, label:word + ' · ' + pinyin, shape:outline,
+  detail, speech:word + '。' + detail
 });
 const poem = (title, line, answer, distractors, hint, verses, detail) => ({
   context:title, prompt:line, answer, choices:distractors, hint,
   label:title, detail:verses + '\n\n' + detail, speech:verses
 });
+const wordIcons = {购物:'🛒', 钓鱼:'🎣', 看书:'📚', 收玩具:'🧸', 看海:'🌊', 买苹果:'🍎', 玩沙子:'🏖️', 搭积木:'🧱', 做手工:'🎨', 踢球:'⚽'};
+const fillWord = (scene, picture, before, answer, after, choices, hint) => ({
+  context:scene, prompt:'听一听，把词放进句子。', sentence:[before, after], answer, choices, hint,
+  pictures:[[picture, scene]], pictureChoices:wordIcons, listen:scene + '。' + before + '……' + after,
+  label:before + answer + after, detail:'放进去的词是“' + answer + '”。', speech:before + answer + after
+});
+const stories = {
+  画蛇添足:[
+    ['🖌️ 🐍 🧃','大家来比赛画蛇。谁先画好，谁就能喝这杯果汁！'],
+    ['🐍 🖌️ 🦶','有个人先画好了。他说：“还有时间，我再给蛇画几只脚吧！”'],
+    ['🖌️ 🐍','另一位也画好啦！哪一张画的是蛇？点给我看。']
+  ],
+  画龙点睛:[
+    ['🎨 🐉','从前，有一位叫张僧繇的画家。他在墙上画了龙，留着眼睛还没画。'],
+    ['🖌️ 👁️','大家请他把眼睛画上。张僧繇拿起画笔，轻轻一点。'],
+    ['🐉 ☁️','传说，龙一下子飞进了云里！在最要紧的地方加上一笔，让整幅画活起来，这就叫“画龙点睛”。']
+  ],
+  井底之蛙:[
+    ['🕳️ 🐸','一只青蛙住在井里。它抬起头，只看见圆圆的一小片天。'],
+    ['🐸 🌤️','青蛙想：“天就这么大吧！”外面其实还有很大的天空。'],
+    ['🐸 🌎','只看到很小的一块，就以为自己什么都知道，可以用“井底之蛙”来形容。']
+  ],
+  一心一意:[
+    ['✂️ 🎨','小朋友想做一张生日卡。他拿出彩纸，画了一朵花。'],
+    ['💌 🌸','旁边很热闹，他还是专心把花贴好，做完了卡片。'],
+    ['🎁 ❤️','像这样专心做一件事，就叫“一心一意”。']
+  ],
+  四面八方:[
+    ['🏫 🔔','操场上要开始玩游戏了，老师拍了拍手。'],
+    ['⬅️ 🏃 ➡️','有的孩子从教室走来，有的从大树后跑来，还有的从球场过来。'],
+    ['👧 🏀 👦','大家从好多方向聚到一起，这些方向就可以说是“四面八方”。']
+  ],
+  守株待兔:[
+    ['🌾 🐇 🪵','有个种田的人，看见一只兔子跑得太快，撞上了树桩。'],
+    ['🪵 👀','他想：“说不定还会有兔子撞过来！”于是坐在树桩旁边等。'],
+    ['🌾 🪵','他等了很久，也没有等到兔子。只等着碰运气，这就叫“守株待兔”。']
+  ]
+};
 const lessons = [
   {title:'偏旁拼字', icon:'拼', items:[
     character('河','hé',['氵','可'],['口','木'],'hé · 小鱼在这条水道里游。','左边是三点水。','河水。三点水提示这个字跟水有关。'),
@@ -134,30 +201,57 @@ const lessons = [
     character('苗','miáo',['艹','田'],['口','禾'],'miáo · 种子刚长出来的小小芽，可以叫幼什么？','草字头在田字上方。','幼苗。苗是上下结构，草字头提示它跟植物有关。')
   ]},
   {title:'日常对话', icon:'说', items:[
-    dialogue('早上见到老师','老师：小朋友，早上好！','老师，早上好！',['老师，再见！','我吃饱了。'],'见面时可以向老师问好。','跟读一遍，再试着把“老师”换成“奶奶”。'),
-    dialogue('借彩笔','同桌：你需要什么？','请问，我可以借一下红色彩笔吗？',['这支笔太长了。','我已经写完了。'],'借东西时可以用“请问”开头。','还笔时可以说：“谢谢，这是你的彩笔。”'),
-    dialogue('点心时间','妈妈：你想来一块苹果吗？','好呀，谢谢妈妈！',['妈妈，早上好！','苹果是红色的。'],'想吃就先回答，再说谢谢。','如果暂时不想吃，可以说：“不用了，谢谢。”'),
-    dialogue('听不清楚','朋友：我们待会儿在……见。','我没听清，你可以再说一遍吗？',['我昨天去过。','我们已经见过了。'],'可以请对方重复刚才的话。','也可以说：“你可以说慢一点吗？”'),
-    dialogue('一起玩','小朋友：你想和我一起搭积木吗？','想呀！我们先搭一座桥吧。',['积木在盒子里。','我没带雨伞。'],'先回答想不想，再说说怎么一起玩。','跟读后，把“一座桥”换成“一个停车场”。'),
-    dialogue('不小心碰到了别人','同桌：哎呀，你碰到我的手了。','对不起，你还好吗？',['不用谢！','祝你生日快乐！'],'先道歉，再问问对方怎么样。','如果是对方向你道歉，你可以按自己的感受来回答。')
+    dialogue('早上见到老师','老师：小朋友，早上好！','老师，早上好！',['老师，再见！','我吃饱了。'],'见面时可以向老师问好。','跟读一遍，再试着把“老师”换成“奶奶”。','👋'),
+    dialogue('借彩笔','同桌：你需要什么？','请问，我可以借一下红色彩笔吗？',['这支笔太长了。','我已经写完了。'],'借东西时可以用“请问”开头。','还笔时可以说：“谢谢，这是你的彩笔。”','🖍️'),
+    dialogue('点心时间','妈妈：你想来一块苹果吗？','好呀，谢谢妈妈！',['妈妈，早上好！','苹果是红色的。'],'想吃就先回答，再说谢谢。','如果暂时不想吃，可以说：“不用了，谢谢。”','🍎'),
+    dialogue('听不清楚','朋友：我们待会儿在……见。','我没听清，你可以再说一遍吗？',['我昨天去过。','我们已经见过了。'],'可以请对方重复刚才的话。','也可以说：“你可以说慢一点吗？”','👂'),
+    dialogue('一起玩','小朋友：你想和我一起搭积木吗？','想呀！我们先搭一座桥吧。',['积木在盒子里。','我没带雨伞。'],'先回答想不想，再说说怎么一起玩。','跟读后，把“一座桥”换成“一个停车场”。','🧱'),
+    dialogue('不小心碰到了别人','同桌：哎呀，你碰到我的手了。','对不起，你还好吗？',['不用谢！','祝你生日快乐！'],'先道歉，再问问对方怎么样。','如果是对方向你道歉，你可以按自己的感受来回答。','🤝'),
+    dialogue('🏠 家里 · 收玩具','爸爸：玩完积木以后，我们把它们放哪儿？','放回盒子里吧，我来收。',['放在外面的沙滩上。','我想借一本书。'],'看一看玩具盒。','也可以问：“你能帮我一起收吗？”','🧸'),
+    dialogue('🏫 学校 · 借书','老师：你想借哪一本书？','我想借这本海洋动物书。',['沙子弄到鞋里了。','这条鱼游走了。'],'拿起想借的那本书。','跟读后，把“海洋动物”换成你喜欢的主题。','📚'),
+    dialogue('🛒 购物 · 买苹果','店员：你好，你想买什么？','我想买两个苹果，谢谢。',['我想在这儿钓鱼。','我们来搭桥吧。'],'告诉店员你想买什么、要几个。','试着把“两个苹果”换成“三根香蕉”。','🍎'),
+    dialogue('🏖️ 周末 · 看海','妈妈：站在这里，你看见什么了？','我看见海浪和一艘小船。',['我看见书包里的彩笔。','请把玩具放进盒子。'],'看看海面上有什么。','也可以说：“我听见海浪的声音。”','🌊'),
+    dialogue('🎣 周末 · 钓鱼','家人：你想先做什么？','我想先看看你怎么用鱼竿。',['我想称一称苹果。','我想去图书馆还书。'],'想学的时候，可以请家人先示范。','试着说：“你可以教我吗？”','🎣'),
+    dialogue('✂️ 周末 · 做手工','朋友：你的纸船需要什么颜色？','我想用蓝色的纸。',['我要把沙子倒进桶里。','我先把苹果洗干净。'],'说出想用的彩纸颜色。','也可以问：“你可以递给我一张蓝纸吗？”','🎨'),
+    dialogue('🧱 周末 · 搭积木','朋友：我们要怎么让这座塔站稳？','我们先在下面放两块大的积木。',['往小桶里倒一桶水。','我们去超市排队。'],'试试用大的积木做底。','搭好以后，可以请朋友一起数有几层。','🧱'),
+    dialogue('🏖️ 周末 · 玩沙子','朋友：我可以用一下你的小铲子吗？','可以，等我把这桶沙装满就给你。',['我想买两个苹果。','我刚听见海浪。'],'可以告诉朋友什么时候轮到他。','也可以说：“这边还有一把，我们一起玩吧。”','🏖️')
   ]},
   {title:'成语练习', icon:'语', items:[
-    idiom('画龙点睛','画龙点＿','睛',['晴','清'],'给龙点上的是眼睛。','比喻在关键处加上精彩的一笔。例句：结尾这句话给故事画龙点睛。'),
-    idiom('画蛇添足','画蛇添＿','足',['头','尾'],'蛇没有脚。','比喻做了多余的事，反而把事情弄糟。'),
-    idiom('井底之蛙','井底之＿','蛙',['鱼','鸟'],'它会跳，也会呱呱叫。','用井底青蛙看到的一小片天，比喻见识有限。'),
-    idiom('一心一意','一心一＿','意',['声','步'],'最后一个字也出现在“意思”里。','形容很专心。例句：她一心一意地做手工。'),
-    idiom('四面八方','四面八＿','方',['风','路'],'东、南、西、北都是方向。','指各个方向。例句：小朋友从四面八方跑过来。'),
-    idiom('守株待兔','守株待＿','兔',['鹿','羊'],'它的耳朵长，尾巴短。','比喻只等着碰运气。故事里的人守着树桩等兔子再撞上来。')
+    idiom('画龙点睛','画龙点＿','睛',['晴','清'],'给龙点上的是眼睛。','比喻在关键处加上精彩的一笔。例句：结尾这句话给故事画龙点睛。', [['🖌️','画笔'],['🐉','龙'],['👁️','眼睛']], {睛:'👁️', 晴:'☀️', 清:'💧'}, '画龙点……画完龙，还要点上什么？'),
+    idiom('画蛇添足','画蛇添＿','足',['头','尾'],'蛇没有脚。','比喻做了多余的事，反而把事情弄糟。', [['🖌️','画笔'],['🐍','蛇'],['🦶','脚']], {足:'🦶', 头:'🙂', 尾:'🐈'}, '画蛇添……有人给画好的蛇，又画上了什么？'),
+    idiom('井底之蛙','井底之＿','蛙',['鱼','鸟'],'它会跳，也会呱呱叫。','用井底青蛙看到的一小片天，比喻见识有限。', [['🕳️','井口'],['🐸','青蛙']], {蛙:'🐸', 鱼:'🐟', 鸟:'🐦'}, '井底之……井底住着哪只小动物？'),
+    idiom('一心一意','一心一＿','意',['声','步'],'最后一个字也出现在“意思”里。','形容很专心。例句：她一心一意地做手工。', [['❤️','一颗心'],['🎨','专心画画']], {}, '一心一……小朋友专心画画，把整颗心都放在这件事上。'),
+    idiom('四面八方','四面八＿','方',['风','路'],'东、南、西、北都是方向。','指各个方向。例句：小朋友从四面八方跑过来。', [['⬆️','上'],['⬇️','下'],['⬅️','左'],['➡️','右']], {方:'🧭', 风:'💨', 路:'🛣️'}, '四面八……小朋友从不同的方向跑过来。'),
+    idiom('守株待兔','守株待＿','兔',['鹿','羊'],'它的耳朵长，尾巴短。','比喻只等着碰运气。故事里的人守着树桩等兔子再撞上来。', [['🪵','树桩'],['🐇','兔子']], {兔:'🐇', 鹿:'🦌', 羊:'🐑'}, '守株待……树桩旁的人，在等哪只小动物？')
   ]},
   {title:'古诗接句', icon:'诗', items:[
-    poem('《静夜思》· 唐 · 李白','举头望明月，下一句是？','低头思故乡',['疑是地上霜','春眠不觉晓'],'从抬头看月亮，到低头想家。','床前明月光，疑是地上霜。\n举头望明月，低头思故乡。','月光让诗人想起了故乡。'),
-    poem('《春晓》· 唐 · 孟浩然','春眠不觉晓，下一句是？','处处闻啼鸟',['花落知多少','低头思故乡'],'醒来听到了四处的鸟叫。','春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。','诗人听见鸟叫，想起夜里刮风下雨。'),
-    poem('《咏鹅》· 唐 · 骆宾王','白毛浮绿水，下一句是？','红掌拨清波',['曲项向天歌','白日依山尽'],'鹅的红脚掌拨动水面。','鹅，鹅，鹅，曲项向天歌。\n白毛浮绿水，红掌拨清波。','试试找出诗里的三种颜色。'),
-    poem('《登鹳雀楼》· 唐 · 王之涣','欲穷千里目，下一句是？','更上一层楼',['黄河入海流','红掌拨清波'],'想看得更远，就要站得更高。','白日依山尽，黄河入海流。\n欲穷千里目，更上一层楼。','“穷”在这里是“尽”的意思，诗人想尽量看得更远。'),
-    poem('《悯农》· 唐 · 李绅','谁知盘中餐，下一句是？','粒粒皆辛苦',['黄河入海流','汗滴禾下土'],'每一粒粮食，都来得很辛苦。','锄禾日当午，汗滴禾下土。\n谁知盘中餐，粒粒皆辛苦。','诗人从田里劳作写到盘里的粮食。'),
-    poem('《寻隐者不遇》· 唐 · 贾岛','只在此山中，下一句是？','云深不知处',['低头思故乡','言师采药去'],'山被云雾笼罩，看不清人在何处。','松下问童子，言师采药去。\n只在此山中，云深不知处。','诗人问起隐者，童子说师父进山采药了。')
+    poem('《静夜思》· 唐 · 李白','举头望明月','低头思故乡',['疑是地上霜','春眠不觉晓'],'从抬头看月亮，到低头想家。','床前明月光，疑是地上霜。\n举头望明月，低头思故乡。','月光让诗人想起了故乡。'),
+    poem('《春晓》· 唐 · 孟浩然','春眠不觉晓','处处闻啼鸟',['花落知多少','低头思故乡'],'醒来听到了四处的鸟叫。','春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。','诗人听见鸟叫，想起夜里刮风下雨。'),
+    poem('《咏鹅》· 唐 · 骆宾王','白毛浮绿水','红掌拨清波',['曲项向天歌','白日依山尽'],'鹅的红脚掌拨动水面。','鹅，鹅，鹅，曲项向天歌。\n白毛浮绿水，红掌拨清波。','试试找出诗里的三种颜色。'),
+    poem('《登鹳雀楼》· 唐 · 王之涣','欲穷千里目','更上一层楼',['黄河入海流','红掌拨清波'],'想看得更远，就要站得更高。','白日依山尽，黄河入海流。\n欲穷千里目，更上一层楼。','“穷”在这里是“尽”的意思，诗人想尽量看得更远。'),
+    poem('《悯农》· 唐 · 李绅','谁知盘中餐','粒粒皆辛苦',['黄河入海流','汗滴禾下土'],'每一粒粮食，都来得很辛苦。','锄禾日当午，汗滴禾下土。\n谁知盘中餐，粒粒皆辛苦。','诗人从田里劳作写到盘里的粮食。'),
+    poem('《寻隐者不遇》· 唐 · 贾岛','只在此山中','云深不知处',['低头思故乡','言师采药去'],'山被云雾笼罩，看不清人在何处。','松下问童子，言师采药去。\n只在此山中，云深不知处。','诗人问起隐者，童子说师父进山采药了。')
+  ]},
+  {title:'看图认字', icon:'认', items:[
+    pictureWord('日','rì','☀️','太阳','☉',['月','山'],'把太阳画成一个圆圈，中间加一点。看看“日”字中间的一横。'),
+    pictureWord('月','yuè','🌙','月牙','☾',['日','木'],'一弯月牙像一个弯弯的钩。我们现在用“月”字来写月亮。'),
+    pictureWord('木','mù','🌳','一棵树','🌱',['山','日'],'树干竖着，树枝向两边伸开。“木”字中间的一竖像树干。'),
+    pictureWord('山','shān','⛰️','山峰','⋀⋂⋀',['木','口'],'看一座高山峰，两边还有小山峰。“山”字也是中间高、两边低。'),
+    pictureWord('口','kǒu','👄','嘴巴','◯',['日','山'],'嘴巴张开有一个轮廓。“口”字也有一圈闭合的线。'),
+    pictureWord('水','shuǐ','🌊','流水','≈',['木','月'],'看水流怎么弯弯曲曲地往前走。“水”字里的笔画向不同方向伸开。')
+  ]},
+  {title:'词语归位', icon:'词', items:[
+    fillWord('🛒 出门购物','🛒','我们一起','购物','吧！',['钓鱼','看书'],'我们去商店买东西，这就叫购物。'),
+    fillWord('🏠 家里收玩具','🧸','我们一起','收玩具','吧！',['看海','买苹果'],'把积木和小车放回盒子里。'),
+    fillWord('🏫 学校图书角','📚','我们一起','看书','吧！',['钓鱼','玩沙子'],'这里有好多有图画的书。'),
+    fillWord('🏖️ 海边看风景','🌊','我们一起','看海','吧！',['做手工','收玩具'],'去看看海浪和海上的船。'),
+    fillWord('🎣 周末用鱼竿','🎣','我们一起','钓鱼','吧！',['购物','搭积木'],'看一看鱼竿，想想我们要做什么。'),
+    fillWord('✂️ 彩纸和画笔','🎨','我们一起','做手工','吧！',['看海','踢球'],'用彩纸做一只纸船。'),
+    fillWord('🧱 周末造一座桥','🧱','我们一起','搭积木','吧！',['买苹果','钓鱼'],'用一块块积木搭一座桥。'),
+    fillWord('🏖️ 小桶和小铲子','🏖️','我们一起','玩沙子','吧！',['看书','做手工'],'用小铲子把沙装进小桶。')
   ]}
 ];
+const modeOrder = [0,5,1,2,3,4];
 
 const el = id => document.getElementById(id);
 const storageKey = 'chinese-growth-v1';
@@ -170,6 +264,8 @@ let options = [];
 let solved = false;
 let drag = null;
 let suppressPointerClick = false;
+let storyIndex = 0;
+let successAudio;
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -201,9 +297,10 @@ const modeButtons = lessons.map((lesson, index) => {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = lesson.icon;
   control.prepend(icon);
-  el('modes').append(control);
   return control;
 });
+
+el('modes').append(...modeOrder.map(index => modeButtons[index]));
 
 function report(message, error = false) {
   el('status').textContent = message;
@@ -221,10 +318,11 @@ function updateProgress() {
 
 function renderPicks() {
   const question = item();
-  const isCharacter = Boolean(question.parts);
-  const positionNames = question.answer === '苗' ? ['上', '下'] : ['左', '右'];
-  el('slots').hidden = !isCharacter;
-  el('slots').replaceChildren(...(isCharacter ? picks.map((choice, index) => {
+  const isSentence = Boolean(question.sentence);
+  const hasSlots = isSentence || Boolean(question.parts);
+  const positionNames = isSentence ? ['＿'] : question.answer === '苗' ? ['上', '下'] : ['左', '右'];
+  el('slots').hidden = !hasSlots;
+  el('slots').replaceChildren(...(hasSlots ? picks.map((choice, index) => {
     const slot = button(choice === null ? positionNames[index] : options[choice], 'slot', () => {
       picks[index] = null;
       report('');
@@ -232,30 +330,40 @@ function renderPicks() {
       el('choices').children[choice].focus();
     });
     slot.dataset.slot = index;
+    if (solved && isSentence) slot.classList.add('matched');
     slot.disabled = solved || choice === null;
-    slot.setAttribute('aria-label', positionNames[index] + '部件：' + (choice === null ? '空' : options[choice] + '，点击移除'));
+    slot.setAttribute('aria-label', (isSentence ? '词语空格：' : positionNames[index] + '部件：') + (choice === null ? '空' : options[choice] + '，点击移除'));
     return slot;
   }) : []));
   el('choices').replaceChildren(...options.map((choice, index) => {
-    const control = button(choice, isCharacter ? 'choice tile' : 'choice', event => {
-      if (isCharacter) {
+    const control = button(choice, hasSlots ? 'choice tile' : 'choice', event => {
+      if (hasSlots) {
         if (suppressPointerClick && event.detail > 0) return;
-        const empty = picks.indexOf(null);
+        const empty = isSentence ? 0 : picks.indexOf(null);
         if (empty === -1) {
           report('先点一下已放入的部件，把它取出来。');
           return;
         }
         place(index, empty);
-        el('slots').children[empty].focus();
+        if (!solved) el('slots').children[empty].focus();
       } else {
         picks[0] = index;
         report('');
         renderPicks();
         el('choices').children[index].focus();
+        if (question.context.endsWith('选一句合适的回答') && window.speechSynthesis) speak(choice);
       }
     });
-    control.disabled = solved || (isCharacter && picks.includes(index));
-    if (isCharacter) {
+    const picture = question.pictureChoices?.[choice];
+    if (picture) {
+      const icon = document.createElement('span');
+      icon.className = 'choice-picture';
+      icon.textContent = picture;
+      control.classList.add('picture-choice');
+      control.prepend(icon);
+    }
+    control.disabled = solved || (hasSlots && picks.includes(index));
+    if (hasSlots) {
       control.addEventListener('pointerdown', event => beginDrag(event, index));
       control.addEventListener('pointermove', moveDrag);
       control.addEventListener('pointerup', endDrag);
@@ -266,7 +374,7 @@ function renderPicks() {
     }
     return control;
   }));
-  el('check').hidden = solved;
+  el('check').hidden = solved || isSentence;
   el('check').disabled = picks.includes(null);
 }
 
@@ -274,6 +382,7 @@ function place(choice, slot) {
   picks[slot] = choice;
   report('');
   renderPicks();
+  if (item().sentence) checkAnswer();
 }
 
 function targetSlot(event) {
@@ -325,6 +434,20 @@ function start() {
   clearDrag();
   window.speechSynthesis?.cancel();
   const question = item();
+  const sentence = el('sentence');
+  sentence.hidden = !question.sentence;
+  if (question.sentence) {
+    const [before, after] = question.sentence;
+    el('sentence-before').textContent = before;
+    el('sentence-after').textContent = after;
+    sentence.insertBefore(el('slots'), el('sentence-after'));
+  } else {
+    el('slots-home').append(el('slots'));
+  }
+  el('open-story').hidden = !stories[question.label];
+  el('story').hidden = true;
+  el('celebration').hidden = true;
+  storyIndex = 0;
   solved = false;
   picks = Array(question.parts?.length || 1).fill(null);
   options = [...question.choices, ...(question.parts || [question.answer])];
@@ -336,6 +459,16 @@ function start() {
   el('mode-title').textContent = lessons[mode].title;
   el('context').textContent = question.context;
   el('question').textContent = question.prompt;
+  const pictures = question.pictures || [];
+  const clues = el('picture-clue');
+  clues.hidden = pictures.length === 0;
+  clues.replaceChildren(...pictures.map(([picture, label]) => {
+    const icon = document.createElement('span');
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', label);
+    icon.textContent = picture;
+    return icon;
+  }));
   el('result').hidden = true;
   el('next').textContent = positions[mode] === lessons[mode].items.length - 1 ? '回到本项第一题 ↺' : '下一题 →';
   report('');
@@ -361,12 +494,36 @@ function speak(message) {
   window.speechSynthesis.speak(speech);
 }
 
-el('check').addEventListener('click', () => {
+function playSuccess() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    successAudio ||= new Context();
+    successAudio.resume().then(() => {
+      const now = successAudio.currentTime;
+      [523.25, 659.25, 783.99].forEach((frequency, index) => {
+        const start = now + index * .09;
+        const tone = successAudio.createOscillator();
+        const volume = successAudio.createGain();
+        tone.type = 'sine';
+        tone.frequency.value = frequency;
+        volume.gain.setValueAtTime(.0001, start);
+        volume.gain.exponentialRampToValueAtTime(.13, start + .015);
+        volume.gain.exponentialRampToValueAtTime(.0001, start + .21);
+        tone.connect(volume).connect(successAudio.destination);
+        tone.start(start);
+        tone.stop(start + .22);
+      });
+    }).catch(() => {});
+  } catch {}
+}
+
+function checkAnswer() {
   if (solved || picks.includes(null)) return;
   const question = item();
   const expected = question.parts || [question.answer];
   if (!expected.every((part, index) => options[picks[index]] === part)) {
-    report('再试一次，也可以点「看提示」。', true);
+    report('再试一次，也可以点「提示」。', true);
     return;
   }
   solved = true;
@@ -377,19 +534,89 @@ el('check').addEventListener('click', () => {
   } catch {
     el('storage-note').textContent = '当前浏览器无法保存进度，刷新后可能丢失。';
   }
+  const comparison = el('shape-pair');
+  comparison.hidden = !question.shape;
+  comparison.replaceChildren();
+  if (question.shape) {
+    const shape = document.createElement('span');
+    shape.className = 'shape';
+    shape.textContent = question.shape;
+    shape.setAttribute('aria-hidden', 'true');
+    comparison.append(shape, ' → ', question.answer);
+  }
   el('answer').textContent = question.label || question.answer;
   el('explanation').textContent = question.detail;
   el('result').hidden = false;
+  if (question.sentence) {
+    window.speechSynthesis?.cancel();
+    el('celebration').hidden = false;
+    playSuccess();
+  }
   report(earned ? '答对了！获得 1 颗星。' : '答对了！这题的星星已经收下啦。');
   updateProgress();
   renderPicks();
   el('next').focus();
+}
+
+function renderStory() {
+  const scenes = stories[item().label];
+  const [art, line] = scenes[storyIndex];
+  const choices = el('story-choices');
+  const snakeQuiz = item().label === '画蛇添足' && storyIndex === scenes.length - 1;
+  choices.hidden = !snakeQuiz;
+  choices.replaceChildren();
+  if (snakeQuiz) {
+    choices.append(
+      button('🐍', 'choice picture-choice', () => {
+        const ending = '蛇没有脚，后来画好的人赢走了果汁。多添几笔反而把事情弄糟，这就叫“画蛇添足”。足，就是脚。';
+        el('story-line').textContent = ending;
+        el('story-art').textContent = '🐍 🏆 🧃';
+        choices.hidden = true;
+        speak(ending);
+      }),
+      button('🐍 🦶', 'choice picture-choice', () => {
+        speak('这条蛇添上了脚。再看看，哪条蛇没有脚？');
+      })
+    );
+    choices.firstElementChild.setAttribute('aria-label', '没有脚的蛇');
+    choices.lastElementChild.setAttribute('aria-label', '添了脚的蛇');
+  }
+  el('story-art').textContent = art;
+  const caption = el('story-line');
+  const [before, after] = line.split('张僧繇');
+  caption.textContent = before;
+  if (after !== undefined) {
+    const ruby = document.createElement('ruby');
+    const reading = document.createElement('rt');
+    ruby.textContent = '张僧繇';
+    reading.textContent = 'zhāng sēng yóu';
+    ruby.append(reading);
+    caption.append(ruby, after);
+  }
+  el('story-next').textContent = storyIndex === scenes.length - 1 ? '再听一遍 ↺' : '下一幕 →';
+  speak(line.replaceAll('张僧繇', '张僧游'));
+}
+
+el('check').addEventListener('click', checkAnswer);
+el('open-story').addEventListener('click', () => {
+  el('story').hidden = false;
+  storyIndex = 0;
+  renderStory();
+});
+el('story-listen').addEventListener('click', renderStory);
+el('story-next').addEventListener('click', () => {
+  storyIndex = (storyIndex + 1) % stories[item().label].length;
+  renderStory();
 });
 
-el('hint').addEventListener('click', () => report(item().hint));
+el('hint').addEventListener('click', () => {
+  report(item().hint);
+  if (item().pictures && window.speechSynthesis) speak(item().hint);
+});
 el('listen').addEventListener('click', () => {
   const question = item();
-  speak(question.parts ? question.answer + '。' + question.prompt.split(' · ')[1] : question.prompt.replace('＿', '，这里缺一个字'));
+  const clue = question.parts ? question.answer + '。' + question.prompt.split(' · ')[1] : question.prompt.replace('＿', '，这里缺一个字');
+  speak(question.listen || clue);
 });
 el('read').addEventListener('click', () => speak(item().speech));
 el('next').addEventListener('click', () => {
