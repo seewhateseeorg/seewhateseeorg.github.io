@@ -305,6 +305,7 @@ if (olderArea) {
 
 const pinyinButtons = new Map();
 const pinyinActivities = el('pinyin-activities');
+const pandaFeedback = el('panda-feedback');
 if (pinyinActivities) {
   for (const [index, title] of [[6,'听音认字'],[7,'拼读拖拽']]) {
     const control = button(title + ' · ' + itemCount(index), 'pill', () => selectMode(index));
@@ -505,6 +506,7 @@ function endDrag(event) {
 
 function start() {
   clearDrag();
+  if (pandaFeedback) pandaFeedback.hidden = true;
   window.clearTimeout(answerSpeechTimer);
   window.speechSynthesis?.cancel();
   const question = item();
@@ -661,12 +663,19 @@ function showSceneVocabulary() {
   el('scene-vocab').hidden = false;
 }
 
+function showPanda(state) {
+  if (!pandaFeedback) return;
+  pandaFeedback.dataset.state = state;
+  pandaFeedback.hidden = false;
+}
+
 function checkAnswer() {
   if (solved || picks.includes(null)) return;
   const question = item();
   const expected = question.parts || [question.answer];
   if (!expected.every((part, index) => options[picks[index]] === part)) {
     report('再试一次，也可以点「提示」。', true);
+    showPanda('retry');
     return;
   }
   solved = true;
@@ -700,6 +709,7 @@ function checkAnswer() {
     explanation.append(link);
   }
   el('result').hidden = false;
+  showPanda('success');
   showSceneVocabulary();
   if (question.sentence) {
     window.speechSynthesis?.cancel();
