@@ -23,19 +23,19 @@ if (from === 'word-placement' || from === 'dialogue') {
   practiceLink.textContent = '← 返回刚才的练习';
 }
 
-function speakVocabulary(text) {
+function speakVocabulary(text, message = feedback) {
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
-    feedback.textContent = '这个浏览器暂时无法朗读。';
+    message.textContent = '这个浏览器暂时无法朗读。';
     return;
   }
-  feedback.textContent = '';
+  message.textContent = '';
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'zh-CN';
   utterance.rate = .78;
   const voice = speechSynthesis.getVoices().find(v => /^(zh[-_]cn|cmn)/i.test(v.lang));
   if (voice) utterance.voice = voice;
   utterance.onerror = event => {
-    if (!['interrupted', 'canceled'].includes(event.error)) feedback.textContent = '请检查设备的普通话语音设置。';
+    if (!['interrupted', 'canceled'].includes(event.error)) message.textContent = '请检查设备的普通话语音设置。';
   };
   speechSynthesis.cancel();
   speechSynthesis.speak(utterance);
@@ -76,7 +76,34 @@ topicControl.addEventListener('change', () => {
 });
 search.addEventListener('input', renderWords);
 byId('vocab-repeat').addEventListener('click', () => speakVocabulary(selectedWord));
+const alphabetExamples = [
+  ['ā','阿'], ['bā','八'], ['cǎo','草'], ['dà','大'], ['é','鹅'], ['fēi','飞'],
+  ['gǒu','狗'], ['huā','花'], ['yī','衣'], ['jī','鸡'], ['kāi','开'], ['lù','路'],
+  ['mā','妈'], ['niǎo','鸟'], ['bō','波'], ['pǎo','跑'], ['qiú','球'], ['rén','人'],
+  ['sān','三'], ['tù','兔'], ['wū','屋'], null, ['wǒ','我'], ['xiǎo','小'], ['yú','鱼'], ['zǒu','走']
+];
+const alphabet = byId('alphabet-cards');
+if (alphabet) {
+  const alphabetFeedback = byId('alphabet-feedback');
+  alphabetExamples.forEach((example, index) => {
+    const letter = String.fromCharCode(65 + index);
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'choice alphabet-card';
+    const pair = document.createElement('strong');
+    pair.textContent = letter + ' ' + letter.toLowerCase();
+    const caption = document.createElement('small');
+    caption.textContent = example ? example.join(' · ') : '听小知识';
+    control.append(pair, caption);
+    control.addEventListener('click', () => {
+      const speech = example ? example[1] : '平常给汉字注拼音，很少用到这个字母。它可以用来拼写外来语、少数民族语言和方言。';
+      speakVocabulary(speech, alphabetFeedback);
+    });
+    alphabet.append(control);
+  });
+}
 for (const control of document.querySelectorAll('[data-read]')) {
-  control.addEventListener('click', () => speakVocabulary(control.dataset.read));
+  control.addEventListener('click', () => speakVocabulary(control.dataset.read,
+    control.closest('.alphabet-panel') ? byId('alphabet-feedback') : feedback));
 }
 renderWords();
