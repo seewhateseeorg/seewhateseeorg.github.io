@@ -38,8 +38,8 @@
   .official-links a { color:var(--green); }
   @media(max-width:700px) { .vocab-content { grid-template-columns:1fr; } }
 </style>
-<script src="./chinese-vocabulary-data.js?v=300" defer></script>
-<script src="./chinese-vocabulary.js?v=sounds" defer></script>
+<script src="./chinese-vocabulary-data.js?v=302" defer></script>
+<script src="./chinese-vocabulary.js?v=302" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -51,7 +51,7 @@
     </section>
     <nav class="area-tabs" aria-label="中文学习区">
       <a href="./chinese-growth.html">🌱 小宝宝学习区</a>
-      <a href="./chinese-growth-5.0.1.html" id="return-to-practice">🌳 大宝宝学习区</a>
+      <a href="./chinese-growth-5.0.2.html" id="return-to-practice">🌳 大宝宝学习区</a>
     </nav>
     <div class="vocab-content">
       <section class="panel" aria-labelledby="vocab-title">
@@ -64,6 +64,10 @@
           <strong id="vocab-current" aria-live="polite"></strong>
           <button class="pill" id="vocab-repeat" type="button" aria-label="再听一遍">🔊</button>
         </div>
+        <nav class="actions" id="vocab-play" aria-label="在游戏里练这个词" hidden>
+          <a class="alphabet-link" id="vocab-play-listen">听词游戏 →</a>
+          <a class="alphabet-link" id="vocab-play-sentence">句子游戏 →</a>
+        </nav>
         <p class="vocab-count-row" id="vocab-matches" role="status"></p>
         <div class="vocab-word-list" id="vocab-words"></div>
         <p class="context" id="vocab-feedback" role="status"></p>
