@@ -102,8 +102,45 @@ if (alphabet) {
     alphabet.append(control);
   });
 }
+const initialExamples = [
+  ['b','bā','八'],['p','pǎo','跑'],['m','mā','妈'],['f','fēi','飞'],
+  ['d','dà','大'],['t','tù','兔'],['n','niú','牛'],['l','lù','路'],
+  ['g','gǒu','狗'],['k','kāi','开'],['h','huā','花'],['j','jī','鸡'],
+  ['q','qiú','球'],['x','xiǎo','小'],['zh','zhū','猪'],['ch','chē','车'],
+  ['sh','shū','书'],['r','rén','人'],['z','zǒu','走'],['c','cǎo','草'],['s','sān','三']
+];
+const finalExamples = [
+  ['a','bā','八'],['o','bō','波'],['e','é','鹅'],['i','yī','衣'],['u','wū','屋'],['ü','yú','鱼'],
+  ['ai','bái','白'],['ei','fēi','飞'],['ao','bāo','包'],['ou','kǒu','口'],
+  ['ia','jiā','家'],['ie','dié','蝶'],['iao','xiǎo','小'],['iou','niú','牛'],
+  ['ua','huā','花'],['uo','duō','多'],['uai','kuài','快'],['uei','guī','归'],['üe','yuè','月'],
+  ['an','shān','山'],['en','mén','门'],['in','lín','林'],['ian','tiān','天'],
+  ['uan','chuán','船'],['uen','lún','轮'],['üan','yuán','圆'],['ün','yún','云'],
+  ['ang','táng','糖'],['eng','dēng','灯'],['ing','xīng','星'],['ong','dōng','东'],
+  ['iang','liáng','凉'],['uang','guāng','光'],['ueng','wēng','翁'],['iong','xióng','熊']
+];
+function renderSoundCards(id, entries) {
+  const group = byId(id);
+  if (!group) return;
+  for (const [sound, pinyin, word] of entries) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'choice alphabet-card';
+    const title = document.createElement('strong');
+    title.textContent = sound;
+    const example = document.createElement('small');
+    example.textContent = pinyin + ' · ' + word;
+    control.append(title, example);
+    control.addEventListener('click', () => speakVocabulary(word, byId('sounds-feedback')));
+    group.append(control);
+  }
+}
+renderSoundCards('starter-initials', initialExamples.slice(0,4));
+renderSoundCards('all-initials', initialExamples);
+renderSoundCards('starter-finals', finalExamples.slice(0,6));
+renderSoundCards('all-finals', finalExamples);
 for (const control of document.querySelectorAll('[data-read]')) {
   control.addEventListener('click', () => speakVocabulary(control.dataset.read,
-    control.closest('.alphabet-panel') ? byId('alphabet-feedback') : feedback));
+    control.closest('#pinyin-sounds') ? byId('sounds-feedback') : control.closest('#pinyin-alphabet') ? byId('alphabet-feedback') : feedback));
 }
 renderWords();
