@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字小园 · 古字观察</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5eddd; color: #372c22; font: 1rem/1.65 system-ui, sans-serif; }
+  main { width: min(48rem, calc(100% - 2rem)); margin: 2rem auto; }
+  a { color: #255842; text-underline-offset: .18em; }
+  h1 { margin: .6rem 0 .2rem; line-height: 1.2; font-size: clamp(2rem, 6vw, 3.4rem); }
+  h2, p { margin-top: 0; }
+  nav { display: flex; gap: .6rem; margin: 1rem 0; flex-wrap: wrap; }
+  button { min-width: 3rem; padding: .45rem .75rem; border-radius: .55rem; border: 1px solid #b9a385; background: #fffaf0; color: inherit; font: 700 1.35rem/1.2 system-ui; cursor: pointer; }
+  button[aria-pressed="true"] { background: #285340; border-color: #285340; color: #fff; }
+  :focus-visible { outline: 3px solid #9b4d28; outline-offset: 2px; }
+  article { background: #fffaf0; border: 1px solid #d4c0a3; border-radius: 1rem; padding: 1rem; }
+  .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+  figure { margin: 0; padding: .6rem; border-radius: .6rem; background: #f0e1ca; text-align: center; }
+  figure + figure { background: #e8f1e7; }
+  canvas { display: block; margin: auto; width: min(100%, 8rem); height: auto; }
+  #modern { display: grid; place-items: center; min-height: 8rem; font: 700 4rem/1 serif; }
+  figcaption { font-size: .88rem; }
+  .sources { margin: 1rem 0; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./index.html#chinese">← 返回汉字小园</a>
+  <h1>古字观察</h1>
+  <p>点一个字，对照今天的写法，找找早期字形像什么。</p>
+  <nav aria-label="选择汉字">
+    <button type="button" aria-pressed="true">日</button>
+    <button type="button" aria-pressed="false">月</button>
+    <button type="button" aria-pressed="false">山</button>
+    <button type="button" aria-pressed="false">水</button>
+  </nav>
+  <article aria-live="polite">
+    <h2 id="heading">日 · rì</h2>
+    <div class="comparison">
+      <figure>
+        <canvas id="early" width="240" height="240" role="img" aria-label="日字的教学示意"></canvas>
+        <figcaption>商代甲骨文 · 教学示意</figcaption>
+      </figure>
+      <figure>
+        <div id="modern">日</div>
+        <figcaption>今天的汉字</figcaption>
+      </figure>
+    </div>
+    <p id="clue">看看中间：早期字形可以用圆圈加一点来记。今天的「日」字里有一横。</p>
+  </article>
+  <p class="sources">图形为教学简绘。查阅原始字形可用<a href="https://xiaoxue.iis.sinica.edu.tw/jiaguwen/">中央研究院甲骨文资料库</a>，也可参看<a href="https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/lea/ks1_5_9.pdf#page=4">香港教育局的汉字字形演变图</a>。</p>
+</main>
+<script>
+  const cards = {
+    日: { reading: 'rì', clue: '看看中间：早期字形可以用圆圈加一点来记。今天的「日」字里有一横。', lines: 'M121 45 C169 44 186 79 183 121 C180 163 155 192 117 193 C76 193 56 160 57 121 C56 78 77 46 121 45 Z M119 120 L122 120' },
+    月: { reading: 'yuè', clue: '找找像月牙的弯边。今天的「月」字写得更方正。', lines: 'M151 40 C84 67 66 125 88 167 C107 199 143 184 158 161 C117 152 124 87 151 40 Z' },
+    山: { reading: 'shān', clue: '指一指中间最高的山峰，再找出两边的小山峰。', lines: 'M42 174 L63 113 L83 157 L117 53 L152 155 L177 108 L198 174 Z' },
+    水: { reading: 'shuǐ', clue: '沿着中间的曲线看一看，两边的小笔画像流散的水。', lines: 'M120 42 C84 89 153 122 119 195 M67 77 Q88 99 65 112 M56 131 Q77 145 58 163 M165 72 Q185 91 161 108 M178 126 Q192 144 173 164' }
+  };
+  const canvas = document.querySelector('#early');
+  const context = canvas.getContext('2d');
+  const buttons = document.querySelectorAll('nav button');
+  function show(button) {
+    const word = button.textContent;
+    const card = cards[word];
+    document.querySelector('#heading').textContent = word + ' · ' + card.reading;
+    document.querySelector('#modern').textContent = word;
+    document.querySelector('#clue').textContent = card.clue;
+    canvas.setAttribute('aria-label', word + '字的教学示意');
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#704629';
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.lineWidth = 8;
+    context.stroke(new Path2D(card.lines));
+  }
+  buttons.forEach(button => button.addEventListener('click', () => show(button)));
+  show(buttons[0]);
+</script>
+</body>
+</html>

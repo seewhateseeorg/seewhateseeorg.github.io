@@ -106,6 +106,22 @@
     .meadow img { transition: filter .4s ease; }
     body[data-weather="breeze"] .meadow img { filter: saturate(.9) hue-rotate(6deg); }
     body[data-weather="rain"] .meadow img { filter: saturate(.75) brightness(.83); }
+    body[data-weather="night"] { background: linear-gradient(#182442 0, #37496a 24rem, #faf8ef 54rem); }
+    body[data-weather="night"] .sky-label { color: white; }
+    body[data-weather="night"] .hero { background: #243453; color: #fff6db; border-color: #65799a; }
+    body[data-weather="night"] .meadow img { filter: brightness(.43) saturate(.72); }
+    body[data-weather="night"] .ground { filter: brightness(.68); }
+    .celestial { display: none; position: absolute; inset: 0; pointer-events: none; }
+    body[data-weather="sunny"] .day-sky, body[data-weather="night"] .night-sky { display: block; }
+    .sun, .moon { position: absolute; width: clamp(2.5rem, 7vw, 4.5rem); aspect-ratio: 1; border-radius: 50%; top: 7%; right: 13%; }
+    .sun { background: #ffd05a; box-shadow: 0 0 0 .4rem #ffdf826d, 0 0 1.5rem #ffcf72; }
+    .moon { background: #fff1bb; box-shadow: 0 0 1rem #eee4c588; }
+    .stars { position: absolute; top: 5%; left: 9%; right: 36%; color: #fff2c8; font-size: clamp(1rem, 4vw, 1.6rem); }
+    .stars span { position: absolute; }
+    .stars span:nth-child(2) { left: 31%; top: .9rem; }
+    .stars span:nth-child(3) { left: 62%; top: .2rem; }
+    .stars span:nth-child(4) { left: 89%; top: 1.1rem; }
+    #chinese-result:not(:empty) { margin: .75rem 0; padding: .7rem; background: var(--mint); border-radius: .65rem; }
     .rain { display: none; position: absolute; inset: 0; pointer-events: none; opacity: .58;
       background: repeating-linear-gradient(112deg, transparent 0 19px, #e6f6ff 20px 21px, transparent 22px 36px);
       mask-image: repeating-linear-gradient(0deg, transparent 0 23px, #000 24px 35px, transparent 36px 54px);
@@ -148,6 +164,7 @@
       <button type="button" data-weather="sunny" aria-pressed="true"><span aria-hidden="true">☀️</span> 晴天</button>
       <button type="button" data-weather="breeze" aria-pressed="false"><span aria-hidden="true">🍃</span> 微风</button>
       <button type="button" data-weather="rain" aria-pressed="false"><span aria-hidden="true">🌧️</span> 小雨</button>
+      <button type="button" data-weather="night" aria-pressed="false"><span aria-hidden="true">🌙</span> 夜晚</button>
     </div>
     <header class="hero">
       <div class="hero-copy">
@@ -156,6 +173,11 @@
       </div>
       <div class="meadow">
         <img src="flower-meadow.jpg" width="1050" height="700" alt="">
+        <div class="celestial day-sky" aria-hidden="true"><span class="sun"></span></div>
+        <div class="celestial night-sky" aria-hidden="true">
+          <span class="moon"></span>
+          <span class="stars"><span>✦</span><span>·</span><span>✧</span><span>✦</span></span>
+        </div>
         <span class="rain" aria-hidden="true"></span>
       </div>
     </header>
@@ -237,8 +259,19 @@
           <li><a href="/phonics-word-game/chinese-growth.html">小宝宝学习区</a></li>
           <li><a href="/phonics-word-game/chinese-growth-5.0.2.html">大宝宝学习区</a></li>
           <li><a href="/phonics-word-game/chinese-vocabulary.html">日常词库</a></li>
+          <li><a href="./ancient-hanzi.html">古字观察</a></li>
         </ul>
       </nav>
+      <form id="chinese-placement">
+        <fieldset>
+          <legend>中文小测：今天想从哪里开始？</legend>
+          <label><input type="radio" name="chinese-goal" value="pinyin" required> 我需要理解拼音规则，比如声母、韵母和声调</label>
+          <label><input type="radio" name="chinese-goal" value="characters"> 我想看图认字，练习拼音和偏旁</label>
+          <label><input type="radio" name="chinese-goal" value="dialogue"> 我想练日常对话、成语和古诗</label>
+        </fieldset>
+        <button type="submit">看看中文练习推荐</button>
+      </form>
+      <p id="chinese-result" role="status"></p>
       <div class="challenge chinese-quiz">
         <fieldset id="hanzi-question">
           <legend>认字自测：哪个字读 mù，意思是「树木」？</legend>
@@ -262,6 +295,25 @@
         document.body.dataset.weather = button.dataset.weather;
         weatherButtons.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
       });
+    });
+
+    const chinesePlacement = document.querySelector('#chinese-placement');
+    const chineseResult = document.querySelector('#chinese-result');
+    const chineseRecommendations = {
+      pinyin: ['学习拼音规则', '/phonics-word-game/chinese-vocabulary.html#pinyin-rules'],
+      characters: ['进入小宝宝学习区', '/phonics-word-game/chinese-growth.html'],
+      dialogue: ['进入大宝宝学习区', '/phonics-word-game/chinese-growth-5.0.2.html']
+    };
+    chinesePlacement.addEventListener('change', () => chineseResult.replaceChildren());
+    chinesePlacement.addEventListener('submit', event => {
+      event.preventDefault();
+      const choice = new FormData(chinesePlacement).get('chinese-goal');
+      const [label, destination] = chineseRecommendations[choice];
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = destination;
+      chineseResult.replaceChildren('推荐：', link);
+      link.focus();
     });
 
     const hanziOptions = document.querySelectorAll('#hanzi-question button');
