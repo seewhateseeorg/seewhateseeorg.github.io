@@ -42,6 +42,21 @@
   .prompt h3 { margin:3px 0 0; font-size:clamp(1.2rem,4vw,1.63rem); overflow-wrap:anywhere; }
   .picture-clue { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .picture-clue span { min-width:60px; min-height:60px; display:grid; place-items:center; padding:4px 8px; border-radius:12px; background:var(--white); font-size:2rem; }
+  .picture-clue .river-clue {
+    position:relative; isolation:isolate; width:min(100%,240px); height:116px;
+    overflow:hidden; background:#cce2a7; border:1px solid #a9c78d;
+  }
+  .river-clue::before {
+    content:""; position:absolute; z-index:-1; inset:0; background:#5fb5dc;
+    clip-path:polygon(68% 0, 82% 0, 76% 20%, 63% 33%, 59% 46%, 68% 59%, 75% 72%, 73% 84%, 61% 100%, 34% 100%, 51% 79%, 53% 69%, 45% 58%, 41% 44%, 47% 29%, 59% 17%);
+  }
+  .river-clue::after {
+    content:"🌳"; position:absolute; inset:auto 12% 12% auto; font-size:1.4rem;
+  }
+  .river-clue .river-tree {
+    position:absolute; left:13%; top:17%; min-width:0; min-height:0;
+    padding:0; background:none; font-size:1.8rem;
+  }
   .choice.picture-choice { display:grid; justify-items:center; min-width:76px; }
   .choice-picture { font-size:1.9rem; line-height:1.3; }
   .shape-pair { display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:2.1rem; }
@@ -234,7 +249,7 @@ const stories = {
 };
 const lessons = [
   {title:'偏旁拼字', icon:'拼', items:[
-    character('河','hé',['氵','可'],['口','木'],'小鱼在小河里游。听一听，河。','把三点水放在靠前的空格，再放“可”。','左边的三点水跟水有关。右边是可。合起来是河，小河的河。',[['🌊','河水'],['🐟','小鱼']]),
+    character('河','hé',['氵','可'],['口','木'],'看图，蓝色的水沿着两岸之间弯弯地往前流。这是一条小河。听一听，小河的河。','把三点水放在靠前的空格，再放“可”。','左边的三点水跟水有关。右边是可。合起来是河，小河的河。',[['river','一条蓝色小河弯弯地流过两片绿草地，两岸都能看见']]),
     character('晴','qíng',['日','青'],['月','氵'],'太阳出来啦，今天是晴天。听一听，晴。','把“日”放在左边，“青”放在右边。','晴天有太阳，所以“晴”有日字旁。',[['☀️','晴天']]),
     character('请','qǐng',['讠','青'],['日','忄'],'想借彩笔，可以说：请借我一支彩笔。听一听，请。','先放言字旁，再放“青”。','言字旁让人想到说话。开口借东西，可以说“请”。',[['💬','说话'],['🖍️','彩笔']]),
     character('明','míng',['日','月'],['木','口'],'太阳和月亮都能带来光。听一听，明亮的明。','先放“日”，再放“月”。','日和月并排在一起，组成明。',[['☀️','太阳'],['🌙','月亮']]),
@@ -523,7 +538,16 @@ function start() {
     const icon = document.createElement('span');
     icon.setAttribute('role', 'img');
     icon.setAttribute('aria-label', label);
-    icon.textContent = picture;
+    if (picture === 'river') {
+      icon.className = 'river-clue';
+      const tree = document.createElement('span');
+      tree.className = 'river-tree';
+      tree.setAttribute('aria-hidden', 'true');
+      tree.textContent = '🌳';
+      icon.append(tree);
+    } else {
+      icon.textContent = picture;
+    }
     return icon;
   }));
   el('result').hidden = true;
