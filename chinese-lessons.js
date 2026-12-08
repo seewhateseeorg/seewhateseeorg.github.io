@@ -161,6 +161,34 @@ const lessons = [
     pinyinWord('田','tián','田地的田',['口','日'],'🌾')
   ]}
 ];
+const sceneVocabulary = {
+  1:[
+    ['school','老师 早上好 小朋友'],
+    ['school','同桌 彩笔 铅笔'],
+    ['food','苹果 饼干 牛奶'],
+    ['feelings','再说一遍 请问 帮忙'],
+    ['toys','搭积木 搭桥 积木'],
+    ['feelings','对不起 没关系 轮流'],
+    ['toys','收玩具 玩具盒 放回'],
+    ['books','借书 图画书 封面'],
+    ['shopping','买苹果 店员 装袋'],
+    ['sea','看海 海浪 小船'],
+    ['fishing','钓鱼 鱼竿 鱼线'],
+    ['craft','做手工 彩纸 纸船'],
+    ['toys','搭积木 高塔 积木'],
+    ['sea','玩沙子 小铲子 小桶']
+  ],
+  5:[
+    ['shopping','购物 买东西 超市'],
+    ['toys','收玩具 整理 玩具盒'],
+    ['books','看书 图书角 图画书'],
+    ['sea','看海 海浪 海边'],
+    ['fishing','钓鱼 鱼竿 鱼饵'],
+    ['craft','做手工 彩纸 胶水'],
+    ['toys','搭积木 积木 小汽车'],
+    ['sea','玩沙子 小桶 小铲子']
+  ]
+};
 const olderArea = document.body.dataset.area === 'older';
 const modeOrder = olderArea ? [1,2,3] : [4,6,0];
 const units = ['个字','段对话','个成语','首古诗','个字','个句子','个字'];
@@ -174,6 +202,12 @@ const keys = lessons.flatMap((lesson, mode) => lesson.items.map((_, index) => mo
 const completed = new Set();
 const positions = lessons.map(() => 0);
 let mode = modeOrder[0];
+const practiceParams = new URLSearchParams(window.location.search);
+if (olderArea && ['dialogue', 'word-placement'].includes(practiceParams.get('practice'))) {
+  mode = practiceParams.get('practice') === 'word-placement' ? 5 : 1;
+  const index = Number(practiceParams.get('question'));
+  if (Number.isInteger(index) && index >= 0 && index < lessons[mode].items.length) positions[mode] = index;
+}
 let picks = [];
 let options = [];
 let solved = false;
@@ -228,6 +262,8 @@ const modeButtons = new Map(modeOrder.map(index => {
   return [index, control];
 }));
 el('modes').append(...modeButtons.values());
+const entryCount = el('vocab-entry-count');
+if (entryCount && typeof vocabularyCount === 'number') entryCount.textContent = vocabularyCount + ' / 1200 个词';
 
 const dialogueButtons = new Map();
 if (olderArea) {
@@ -490,6 +526,8 @@ function start() {
     return icon;
   }));
   el('result').hidden = true;
+  const sceneVocab = el('scene-vocab');
+  if (sceneVocab) sceneVocab.hidden = true;
   const last = positions[mode] === lessons[mode].items.length - 1;
   const controls = [
     ['listen', '🔊', question.sentence ? '听语境' : '听题'],
@@ -552,6 +590,20 @@ function playSuccess() {
   } catch {}
 }
 
+function showSceneVocabulary() {
+  const related = sceneVocabulary[mode]?.[itemIndex()];
+  if (!related || !el('scene-vocab') || typeof vocabularyTopics === 'undefined') return;
+  const [topicId, list] = related;
+  const topic = vocabularyTopics.find(group => group.id === topicId);
+  const words = list.split(' ').filter(word => topic.words.includes(word));
+  el('scene-vocab-words').replaceChildren(...words.map(word => button(word, 'pill', () => speak(word))));
+  const from = mode === 5 ? 'word-placement' : 'dialogue';
+  const link = el('scene-vocab-link');
+  link.href = './chinese-vocabulary.html?topic=' + topic.id + '&from=' + from + '&question=' + itemIndex();
+  link.textContent = topic.icon + ' ' + topic.title + ' · ' + topic.words.length + ' 个词 →';
+  el('scene-vocab').hidden = false;
+}
+
 function checkAnswer() {
   if (solved || picks.includes(null)) return;
   const question = item();
@@ -581,6 +633,7 @@ function checkAnswer() {
   el('answer').textContent = question.label || question.answer;
   el('explanation').textContent = question.detail;
   el('result').hidden = false;
+  showSceneVocabulary();
   if (question.sentence) {
     window.speechSynthesis?.cancel();
     el('celebration').hidden = false;
