@@ -215,8 +215,59 @@ const sceneVocabulary = {
   ]
 };
 const olderArea = document.body.dataset.area === 'older';
+const vocabularyMode = 8;
+const poemBuildMode = 9;
+const wordDataReady = typeof vocabularyTopics !== 'undefined' && typeof vocabularySentences !== 'undefined';
+const wordTopics = wordDataReady ? vocabularyTopics : [];
+const vocabularyExercises = wordTopics.flatMap(topic => {
+  const examples = vocabularySentences[topic.id].split('|');
+  return topic.words.map((word, index) => {
+    const sentence = examples[index];
+    const parts = sentence.split(word);
+    const distractors = [(index + 5) % topic.words.length, (index + 11) % topic.words.length].map(i => topic.words[i]);
+    const task = {
+      context:topic.title, prompt:'听一听，选一个词。', pictures:[[topic.icon, topic.title]],
+      answer:word, choices:distractors, label:word, topicId:topic.id, detail:sentence,
+      listen:word + '。', hint:'找一找，“' + word + '”。', speech:word + '。' + sentence, autoCheck:true
+    };
+    if (olderArea) {
+      task.prompt = '把词放进句子。';
+      task.sentence = parts;
+      task.label = sentence;
+      task.detail = '放进去的词是“' + word + '”。';
+      task.listen = '想一想，这句话说的是' + topic.title + '。';
+      task.speech = sentence;
+    }
+    return task;
+  });
+});
+const poemLines = [
+  [['鹅','é','','e'],['鹅','é','','e'],['鹅','é','','e']],
+  [['曲','qū','q','ü'],['项','xiàng','x','iang'],['向','xiàng','x','iang'],['天','tiān','t','ian'],['歌','gē','g','e']],
+  [['白','bái','b','ai'],['毛','máo','m','ao'],['浮','fú','f','u'],['绿','lǜ','l','ü'],['水','shuǐ','sh','ui']],
+  [['红','hóng','h','ong'],['掌','zhǎng','zh','ang'],['拨','bō','b','o'],['清','qīng','q','ing'],['波','bō','b','o']]
+];
+const poemExercises = poemLines.flat().map(([word,pinyin,initial,final]) => {
+  const tone = /[āēīōūǖ]/.test(pinyin) ? '一声'
+    : /[áéíóúǘ]/.test(pinyin) ? '二声' : /[ǎěǐǒǔǚ]/.test(pinyin) ? '三声' : '四声';
+  const otherFinal = final === 'a' ? 'e' : 'a';
+  if (!initial) return {
+    pinyinBlend:true, context:'这个音节直接用韵母。', prompt:tone, parts:[final], choices:[otherFinal,'o'],
+    layout:'solo', answer:word, label:pinyin + ' · ' + word, listen:word + '。', speech:word + '。',
+    hint:'这个字没有声母，听听剩下的音。', detail:'韵母 e 加上二声，读 é。'
+  };
+  const choices = [initial === 'm' ? 'n' : 'm', otherFinal];
+  const task = blendPinyin(word,pinyin,initial,final,choices,tone,'🪶','《咏鹅》');
+  task.listen = word === '曲' ? '弯曲的曲。' : word + '。';
+  task.speech = task.listen;
+  if (pinyin === 'qū') task.detail = 'q ＋ ü，加上一声，写作 qū。ü 的两点省掉。';
+  if (pinyin === 'shuǐ') task.detail = 'sh ＋ ui，加上三声，写作 shuǐ。';
+  return task;
+});
+lessons.push({title:'词库游戏', icon:'词', items:vocabularyExercises}, {title:'拼古诗', icon:'拼', items:poemExercises});
 const modeOrder = olderArea ? [1,2,3] : [4,6,0];
-const units = ['个字','段对话','个成语','首古诗','个字','个句子','个字','个音节'];
+if (vocabularyExercises.length) modeOrder.push(vocabularyMode);
+const units = ['个字','段对话','个成语','首古诗','个字','个句子','个字','个音节','个词','个字'];
 const itemCount = index => lessons[index].items.length + units[index];
 // Keep the original item indexes for progress saved before the examples were reordered.
 const characterOrder = [4,3,7,8,10,9,6,0,1,2,5];
@@ -228,6 +279,15 @@ const completed = new Set();
 const positions = lessons.map(() => 0);
 let mode = modeOrder[0];
 const practiceParams = new URLSearchParams(window.location.search);
+let activeVocabularyTopic = wordTopics[0]?.id;
+if (vocabularyExercises.length && practiceParams.get('practice') === 'vocabulary') {
+  mode = vocabularyMode;
+  const selected = vocabularyExercises.findIndex(q => q.answer === practiceParams.get('word'));
+  if (selected >= 0) {
+    positions[mode] = selected;
+    activeVocabularyTopic = vocabularyExercises[selected].topicId;
+  }
+}
 if (olderArea && ['dialogue', 'word-placement'].includes(practiceParams.get('practice'))) {
   mode = practiceParams.get('practice') === 'word-placement' ? 5 : 1;
   const index = Number(practiceParams.get('question'));
@@ -313,6 +373,30 @@ if (pinyinActivities) {
     pinyinActivities.append(control);
   }
 }
+const poemActivities = el('poem-activities');
+const poemButtons = new Map();
+if (poemActivities) {
+  for (const [index, title] of [[3,'古诗接句'],[poemBuildMode,'拼古诗']]) {
+    const control = button(title + ' · ' + itemCount(index), 'pill', () => selectMode(index));
+    poemButtons.set(index, control);
+    poemActivities.append(control);
+  }
+}
+const vocabTopicsControl = el('game-topic');
+if (vocabTopicsControl) {
+  for (const topic of wordTopics) {
+    const option = document.createElement('option');
+    option.value = topic.id;
+    option.textContent = topic.icon + ' ' + topic.title + ' · ' + topic.words.length;
+    vocabTopicsControl.append(option);
+  }
+  vocabTopicsControl.value = activeVocabularyTopic || '';
+  vocabTopicsControl.addEventListener('change', () => {
+    activeVocabularyTopic = vocabTopicsControl.value;
+    positions[vocabularyMode] = visiblePositions()[0];
+    start();
+  });
+}
 const hero = document.querySelector('.hero');
 let gesture;
 let changingArea = false;
@@ -353,10 +437,12 @@ function report(message, error = false, symbol = error ? '↻' : '✓') {
 }
 
 function updateProgress() {
-  const total = lessons[mode].items.length;
-  const count = lessons[mode].items.filter((_, index) => completed.has(mode + ':' + index)).length;
-  const progressLabel = '第 ' + (positions[mode] + 1) + ' / ' + total + ' 题 · 已完成 ' + count;
-  el('counter').textContent = (item().sentence || item().parts) ? (positions[mode] + 1) + ' / ' + total : progressLabel;
+  const visible = visiblePositions();
+  const total = visible.length;
+  const count = visible.filter(position => completed.has(mode + ':' + itemIndex(position))).length;
+  const current = visible.indexOf(positions[mode]) + 1;
+  const progressLabel = '第 ' + current + ' / ' + total + ' 题 · 已完成 ' + count;
+  el('counter').textContent = (item().sentence || item().parts) ? current + ' / ' + total : progressLabel;
   el('counter').setAttribute('aria-label', progressLabel);
   el('progress').max = total;
   el('progress').value = count;
@@ -368,7 +454,7 @@ function renderPicks() {
   const isSentence = Boolean(question.sentence);
   const hasSlots = isSentence || Boolean(question.parts);
   const positionsByShape = {side:['左', '右'], stack:['上', '下'], surround:['外框', '里面'], gate:['门框', '里面']};
-  const positionNames = question.pinyinBlend ? ['声母','韵母'] : positionsByShape[question.layout];
+  const positionNames = question.pinyinBlend ? (question.parts.length === 1 ? ['韵母'] : ['声母','韵母']) : positionsByShape[question.layout];
   const slots = el('slots');
   if (question.layout) slots.dataset.layout = question.layout;
   else delete slots.dataset.layout;
@@ -395,7 +481,7 @@ function renderPicks() {
       if (hasSlots) {
         if (suppressPointerClick && event.detail > 0) return;
         const empty = isSentence ? 0 : question.pinyinBlend
-          ? Number(choice !== question.parts[0] && choice !== question.choices[0])
+          ? Number(question.parts.length > 1 && choice !== question.parts[0] && choice !== question.choices[0])
           : picks.indexOf(null);
         if (empty === -1) {
           report('先点一下已放入的部件，把它取出来。');
@@ -408,7 +494,7 @@ function renderPicks() {
         picks[0] = index;
         report('');
         renderPicks();
-        if (question.flagGame) checkAnswer();
+        if (question.flagGame || question.autoCheck) checkAnswer();
         if (!solved) el('choices').children[index].focus();
         if (question.context.endsWith('选一句合适的回答') && window.speechSynthesis) speak(choice);
       }
@@ -443,7 +529,7 @@ function renderPicks() {
     }
     return control;
   }));
-  el('check').hidden = solved || hasSlots || question.flagGame;
+  el('check').hidden = solved || hasSlots || question.flagGame || question.autoCheck;
   el('check').disabled = picks.includes(null);
 }
 
@@ -506,7 +592,13 @@ function endDrag(event) {
 
 const questionPicker = el('question-picker');
 
+function visiblePositions() {
+  return lessons[mode].items.flatMap((question, position) =>
+    mode !== vocabularyMode || question.topicId === activeVocabularyTopic ? [position] : []);
+}
+
 function pickerLabel(question) {
+  if (mode === vocabularyMode) return question.answer;
   if (mode === 1) return question.context.split(' · 选一句')[0];
   if (mode === 5) return question.guide ? question.guide.verb + question.guide.given + question.answer : question.answer;
   return question.label || question.answer;
@@ -514,24 +606,25 @@ function pickerLabel(question) {
 
 function updateQuestionPicker() {
   if (!questionPicker) return;
-  if (questionPicker.dataset.mode !== String(mode)) {
-    const label = ['选字','选场景','选成语','选古诗','选字','选词','选字','选音节'][mode];
+  const menuKey = mode === vocabularyMode ? mode + ':' + activeVocabularyTopic : String(mode);
+  if (questionPicker.dataset.mode !== menuKey) {
+    const label = ['选字','选场景','选成语','选古诗','选字','选词','选字','选音节','选词','选诗句里的字'][mode];
     el('question-picker-label').textContent = label;
     const questions = lessons[mode].items;
-    questionPicker.replaceChildren(...questions.map((_, position) => {
+    questionPicker.replaceChildren(...visiblePositions().map(position => {
       const option = document.createElement('option');
       option.value = String(position);
       option.textContent = pickerLabel(questions[itemIndex(position)]);
       return option;
     }));
-    questionPicker.dataset.mode = String(mode);
+    questionPicker.dataset.mode = menuKey;
   }
   questionPicker.value = String(positions[mode]);
 }
 
 questionPicker?.addEventListener('change', () => {
   const position = Number(questionPicker.value);
-  if (!Number.isInteger(position) || position === positions[mode] || position < 0 || position >= lessons[mode].items.length) return;
+  if (!Number.isInteger(position) || position === positions[mode] || !visiblePositions().includes(position)) return;
   positions[mode] = position;
   start();
 });
@@ -585,10 +678,15 @@ function start() {
     const other = Math.floor(Math.random() * (index + 1));
     [options[index], options[other]] = [options[other], options[index]];
   }
-  const mainMode = mode === 5 ? 1 : mode === 7 ? 6 : mode;
+  const mainMode = mode === 5 ? 1 : mode === 7 ? 6 : mode === poemBuildMode ? 3 : mode;
   modeButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mainMode === index)));
   el('dialogue-activities').hidden = mainMode !== 1;
   dialogueButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
+  if (poemActivities) poemActivities.hidden = mainMode !== 3;
+  poemButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
+  const gameTopicPicker = el('game-topic-picker');
+  if (gameTopicPicker) gameTopicPicker.hidden = mode !== vocabularyMode;
+  updatePoemBoard();
   if (pinyinActivities) pinyinActivities.hidden = mainMode !== 6;
   pinyinButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
   el('exercise-panel').classList.toggle('pinyin-game', mainMode === 6);
@@ -620,7 +718,7 @@ function start() {
   el('result').hidden = true;
   const sceneVocab = el('scene-vocab');
   if (sceneVocab) sceneVocab.hidden = true;
-  const last = positions[mode] === lessons[mode].items.length - 1;
+  const last = positions[mode] === visiblePositions().at(-1);
   const controls = [
     ['listen', '🔊', question.sentence ? '听语境' : '听题'],
     ['hint', '💡', '提示'],
@@ -696,6 +794,36 @@ function showSceneVocabulary() {
   el('scene-vocab').hidden = false;
 }
 
+function updatePoemBoard() {
+  const board = el('poem-board');
+  if (!board) return;
+  board.hidden = mode !== poemBuildMode;
+  if (board.hidden) return;
+  let index = 0;
+  board.replaceChildren(...poemLines.map(line => {
+    const row = document.createElement('div');
+    row.className = 'poem-row';
+    for (const [word, pinyin] of line) {
+      const cell = document.createElement('span');
+      cell.className = 'poem-cell';
+      if (index === positions[mode]) cell.classList.add('current');
+      if (completed.has(poemBuildMode + ':' + index)) {
+        const ruby = document.createElement('ruby');
+        ruby.textContent = word;
+        const reading = document.createElement('rt');
+        reading.textContent = pinyin;
+        ruby.append(reading);
+        cell.append(ruby);
+      } else {
+        cell.textContent = '□';
+      }
+      row.append(cell);
+      index++;
+    }
+    return row;
+  }));
+}
+
 function showPanda(state) {
   if (!pandaFeedback) return;
   pandaFeedback.dataset.state = state;
@@ -754,7 +882,8 @@ function checkAnswer() {
   updateProgress();
   renderPicks();
   el('next').focus();
-  if (question.flagGame || question.pinyinBlend) speak(question.speech);
+  updatePoemBoard();
+  if (question.flagGame || question.pinyinBlend || (question.autoCheck && !question.sentence)) speak(question.speech);
 }
 
 function renderStory() {
@@ -836,7 +965,8 @@ el('listen').addEventListener('click', () => {
 });
 el('read').addEventListener('click', () => speak(item().speech));
 el('next').addEventListener('click', () => {
-  positions[mode] = (positions[mode] + 1) % lessons[mode].items.length;
+  const visible = visiblePositions();
+  positions[mode] = visible[(visible.indexOf(positions[mode]) + 1) % visible.length];
   start();
   el('question').focus();
 });
