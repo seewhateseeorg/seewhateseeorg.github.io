@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="为孩子设计的中文练习：偏旁拼字、日常对话、成语和古诗。">
 <title>大宝宝学习区 5.0.1</title>
-<link rel="stylesheet" href="./chinese-lessons.css?v=vocab300">
+<link rel="stylesheet" href="./chinese-lessons.css?v=pick">
 <script src="./chinese-vocabulary-data.js?v=300" defer></script>
-<script src="./chinese-lessons.js?v=vocab300" defer></script>
+<script src="./chinese-lessons.js?v=pick" defer></script>
 </head>
 <body data-area="older">
 <div class="wrap">
@@ -28,6 +28,10 @@
         <nav class="activity-switch" id="dialogue-activities" aria-label="对话练习方式" hidden></nav>
         <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
         <progress id="progress" aria-label="本项完成进度"></progress>
+        <div class="question-picker">
+          <label id="question-picker-label" for="question-picker">选题</label>
+          <select id="question-picker"></select>
+        </div>
         <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3><div class="picture-clue" id="picture-clue" hidden></div><div class="sentence" id="sentence" hidden><span id="sentence-before"></span><span id="sentence-after"></span></div></div>
         <div class="actions"><button class="pill" id="listen">♫ 听题</button><button class="pill" id="hint">💡 提示</button></div>
         <div id="slots-home"><div class="slots" id="slots" aria-label="放入答案" hidden></div></div>
