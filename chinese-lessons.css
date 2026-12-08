@@ -260,3 +260,26 @@
   .poem-cell { display:grid; place-items:center; width:44px; min-height:43px; border:1px solid transparent; border-radius:6px; font-size:1.3rem; }
   .poem-cell.current { border-color:#a7b889; background:#fffdf6; }
   .poem-cell rt { font-size:.64rem; color:var(--muted); }
+
+  .poem-workspace { container-type:inline-size; }
+  .poem-controls { min-width:0; }
+  .poem-build { display:none; }
+  .poem-split:has(#poem-board:not([hidden])) {
+    display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"controls" "poem"; gap:14px;
+  }
+  .poem-split:has(#poem-board:not([hidden])) .poem-controls { grid-area:controls; }
+  .poem-split:has(#poem-board:not([hidden])) .poem-build {
+    display:block; grid-area:poem; align-self:start; margin:0; padding:12px;
+  }
+  .poem-build h3 { margin:0 0 8px; font-size:1.14rem; }
+  .poem-build .poem-row { gap:3px; flex-wrap:nowrap; }
+  .poem-build .poem-cell { flex:0 1 42px; min-width:0; }
+  .poem-split:has(#poem-board:not([hidden])) .prompt { padding:10px 14px; }
+  .poem-split:has(#poem-board:not([hidden])) .picture-clue { display:none; }
+  .poem-split:has(#poem-board:not([hidden])) :is(.choices, #slots-home .slots) { margin:9px 0; }
+  @container (min-width:425px) {
+    .poem-split:has(#poem-board:not([hidden])) {
+      grid-template-columns:minmax(176px,.8fr) minmax(0,1fr);
+      grid-template-areas:"poem controls"; align-items:start;
+    }
+  }
