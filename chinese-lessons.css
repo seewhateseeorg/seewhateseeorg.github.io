@@ -105,6 +105,18 @@
   .sentence { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:1.4rem; font-weight:750; margin-top:8px; }
   .sentence .slots { display:inline-flex; margin:0; }
   .sentence .slot { min-width:88px; font-size:1.2rem; }
+  .sentence-verb,.sentence-noun {
+    display:inline-flex; align-items:center; min-height:44px; padding:0 9px; border-radius:9px;
+  }
+  .sentence-verb { background:#fce3e9; color:#a42243; }
+  .sentence-noun { background:#dcecff; color:#503183; }
+  .sentence-noun .slots .slot {
+    min-width:1.2em; min-height:40px; padding:0; font:inherit; color:inherit;
+    border-radius:6px; border-color:#8174b2; background:transparent;
+  }
+  .sentence-noun .slots .slot.matched { min-width:1em; border:0; }
+  .sentence-noun .slots .slot.drop { outline-color:#503183; }
+
   .slot.matched { border-style:solid; border-color:#648e49; background:var(--leaf); }
   .celebration { display:inline-block; font-size:1.7rem; margin-right:8px; animation:pop .65s ease-out; }
   @keyframes pop { 0% { transform:scale(.45) rotate(-18deg); } 55% { transform:scale(1.4) rotate(10deg); } }
