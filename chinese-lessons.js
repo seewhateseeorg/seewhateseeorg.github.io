@@ -28,11 +28,15 @@ const poem = (title, line, answer, distractors, hint, verses, detail) => ({
   label:title, detail:verses + '\n\n' + detail, speech:verses
 });
 const wordIcons = {购物:'🛒', 钓鱼:'🎣', 看书:'📚', 收玩具:'🧸', 看海:'🌊', 买苹果:'🍎', 玩沙子:'🏖️', 搭积木:'🧱', 做手工:'🎨', 踢球:'⚽'};
-const fillWord = (scene, picture, before, answer, after, choices, hint, leadIn) => ({
-  context:scene, prompt:'听一听，把词放进句子。', sentence:[before, after], answer, choices, hint,
-  pictures:[[picture, scene]], pictureChoices:wordIcons, listen:leadIn + before + answer + after,
-  label:before + answer + after, detail:'放进去的词是“' + answer + '”。', speech:before + answer + after
-});
+const fillWord = (scene, picture, before, answer, after, choices, hint, leadIn, guide) => {
+  const phrase = before + (guide ? guide.verb + guide.given : '') + answer + after;
+  return {
+    context:scene, prompt:'听一听，把答案放进句子。', sentence:[before, after], answer, choices, hint, guide,
+    pictures:[[picture, scene]], pictureChoices:wordIcons, listen:leadIn + phrase,
+    label:phrase, detail:(guide ? '放进去的字是“' : '放进去的词是“') + answer + '”。', speech:phrase
+  };
+};
+
 const storySources = {
   画蛇添足:[['中央纪委国家监委网站 · 《战国策·齐策二》故事', 'https://m.ccdi.gov.cn/content/8c/e6/28911.html']],
   画龙点睛:[
@@ -143,7 +147,7 @@ const lessons = [
     fillWord('🏖️ 海边看风景','🌊','我们一起','看海','吧！',['做手工','收玩具'],'去看看海浪和海上的船。','我们到海边啦！站在这里就能看见海浪。'),
     fillWord('🎣 周末用鱼竿','🎣','我们一起','钓鱼','吧！',['购物','搭积木'],'看一看鱼竿，想想我们要做什么。','鱼竿和鱼饵都准备好了，爸爸在湖边等我们。'),
     fillWord('✂️ 彩纸和画笔','🎨','我们一起','做手工','吧！',['看海','踢球'],'用彩纸做一只纸船。','桌上有彩纸和胶水，我们可以做一张生日卡。'),
-    fillWord('🧱 周末造一座桥','🧱','我们一起','搭积木','吧！',['买苹果','钓鱼'],'用一块块积木搭一座桥。','小汽车过不了这条蓝纸河。盒子里有积木，我们可以给它搭一座桥。'),
+    fillWord('🧱 周末造一座桥','🧱','我们一起','木','吧！',['日','田'],'“积木”的最后一个字，是树木的木。','小汽车过不了这条蓝纸河。盒子里有积木，我们可以给它搭一座桥。',{verb:'搭',given:'积'}),
     fillWord('🏖️ 小桶和小铲子','🏖️','我们一起','玩沙子','吧！',['看书','做手工'],'用小铲子把沙装进小桶。','我们带了小桶和铲子，想在沙滩上做一座城堡。')
   ]},
   {title:'拼音认字', icon:'音', items:[
@@ -305,7 +309,7 @@ function renderPicks() {
     }
     if (solved) slot.classList.add('matched');
     slot.disabled = solved || choice === null;
-    slot.setAttribute('aria-label', (isSentence ? '词语空格：' : positionNames[index] + '部件：') + (choice === null ? '空' : options[choice] + '，点击移除'));
+    slot.setAttribute('aria-label', (isSentence ? (question.guide ? '单字空格：' : '词语空格：') : positionNames[index] + '部件：') + (choice === null ? '空' : options[choice] + '，点击移除'));
     return slot;
   }) : []));
   el('choices').replaceChildren(...options.map((choice, index) => {
@@ -423,9 +427,24 @@ function start() {
   sentence.hidden = !question.sentence;
   if (question.sentence) {
     const [before, after] = question.sentence;
-    el('sentence-before').textContent = before;
-    el('sentence-after').textContent = after;
-    sentence.insertBefore(el('slots'), el('sentence-after'));
+    const beforeText = el('sentence-before');
+    const afterText = el('sentence-after');
+    const slots = el('slots');
+    beforeText.textContent = before;
+    afterText.textContent = after;
+    if (question.guide) {
+      const verb = document.createElement('span');
+      verb.className = 'sentence-verb';
+      verb.textContent = question.guide.verb;
+      const noun = document.createElement('span');
+      noun.className = 'sentence-noun';
+      const given = document.createElement('span');
+      given.textContent = question.guide.given;
+      noun.append(given, slots);
+      sentence.replaceChildren(beforeText, verb, noun, afterText);
+    } else {
+      sentence.replaceChildren(beforeText, slots, afterText);
+    }
   } else {
     el('slots-home').append(el('slots'));
   }
