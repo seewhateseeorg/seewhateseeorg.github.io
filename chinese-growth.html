@@ -178,6 +178,10 @@
 </div>
 <script>
 'use strict';
+const partNames = {
+  氵:'三点水', 可:'可', 口:'口字', 木:'木字', 日:'日字', 青:'青字',
+  月:'月字', 讠:'言字旁', 忄:'竖心旁', 艹:'草字头', 田:'田字', 禾:'禾字', 囗:'大方框'
+};
 const character = (word, pinyin, parts, distractors, clue, tip, detail, pictures, layout = 'side') => ({
   context:'点选或拖动部件，把它们放到正确的位置。',
   prompt:clue, hint:tip, answer:word, label:word + ' · ' + pinyin, parts,
@@ -414,6 +418,7 @@ function renderPicks() {
         const empty = isSentence ? 0 : picks.indexOf(null);
         if (empty === -1) {
           report('先点一下已放入的部件，把它取出来。');
+          speak(partNames[choice] || choice);
           return;
         }
         place(index, empty);
@@ -454,7 +459,9 @@ function place(choice, slot) {
   picks[slot] = choice;
   report('');
   renderPicks();
-  if (item().sentence) checkAnswer();
+  const question = item();
+  if (question.parts) speak(partNames[options[choice]] || options[choice]);
+  if (question.sentence) checkAnswer();
 }
 
 function targetSlot(event) {
