@@ -225,11 +225,14 @@
   .hero.area-slide { transform:translateX(var(--slide-distance)); opacity:0; transition:transform 160ms ease-in,opacity 160ms ease-in; }
   @media(max-width:650px) { .garden-play { transform:scale(.73); } }
   @media(max-width:480px) {
-    body[data-area=younger] .hero { padding-right:46%; }
+    body[data-area=younger] .hero { padding-right:180px; }
     body[data-area=younger] .hero h1 { font-size:clamp(1.8rem,8vw,2.4rem); }
     .garden-play { transform:scale(.52); }
   }
-  @media(max-width:350px) { .garden-play { transform:scale(.42); } }
+  @media(max-width:350px) {
+    body[data-area=younger] .hero { padding-right:145px; }
+    .garden-play { transform:scale(.42); }
+  }
   @media(prefers-reduced-motion:reduce) {
     .garden-play :is(.kid-arm,.garden-panda-paw,.garden-ball) { animation:none; }
     .hero.area-slide { transition:none; }
