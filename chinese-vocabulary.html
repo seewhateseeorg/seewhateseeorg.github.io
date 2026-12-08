@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="按生活场景选词、听普通话，了解声母、韵母和声调。">
+<title>日常词库 · 汉字小园</title>
+<link rel="stylesheet" href="./chinese-lessons.css?v=vocab300">
+<style>
+  .vocab-main { margin-bottom:30px; }
+  .vocab-content { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; margin-top:18px; }
+  .vocab-content h2 { margin:0 0 10px; font-size:1.35rem; }
+  .vocab-tools { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .vocab-tools label { display:grid; font-weight:700; gap:4px; }
+  .vocab-tools input,.vocab-tools select {
+    width:100%; min-width:0; min-height:44px; border:1px solid var(--line);
+    border-radius:10px; padding:8px; background:#fff; color:var(--ink); font:inherit;
+  }
+  .vocab-word-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); gap:6px; }
+  .vocab-selected { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:58px; margin:12px 0; }
+  .vocab-selected strong { font-size:clamp(1.5rem,7vw,2.2rem); }
+  .vocab-count-row { color:var(--muted); margin:8px 0; font-size:.88rem; }
+  .pinyin-rule { padding:12px 0; border-top:1px solid var(--line); }
+  .pinyin-rule p { margin:4px 0; }
+  .pinyin-rule .actions { margin:8px 0 0; }
+  .pinyin-rule button { min-height:44px; }
+  .official-links { font-size:.88rem; color:var(--muted); }
+  .official-links a { color:var(--green); }
+  @media(max-width:700px) { .vocab-content { grid-template-columns:1fr; } }
+</style>
+<script src="./chinese-vocabulary-data.js?v=300" defer></script>
+<script src="./chinese-vocabulary.js?v=300" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="/" aria-label="返回练习首页">← 练习首页</a><span class="score" id="vocab-total"></span></header>
+  <main class="vocab-main">
+    <section class="hero">
+      <div><h1>日常词库</h1><p>选一个场景，点一个词，听一听。</p></div>
+      <div class="hero-art" aria-hidden="true"><span>🏠</span><span>🧸</span><span>🎨</span><span>🌊</span></div>
+    </section>
+    <nav class="area-tabs" aria-label="中文学习区">
+      <a href="./chinese-growth.html">🌱 小宝宝学习区</a>
+      <a href="./chinese-growth-5.0.1.html" id="return-to-practice">🌳 大宝宝学习区</a>
+    </nav>
+    <div class="vocab-content">
+      <section class="panel" aria-labelledby="vocab-title">
+        <h2 id="vocab-title">选词</h2>
+        <div class="vocab-tools">
+          <label>场景<select id="vocab-topic"></select></label>
+          <label>找词<input id="vocab-search" type="search" placeholder="输入汉字"></label>
+        </div>
+        <div class="vocab-selected" id="vocab-selected" hidden>
+          <strong id="vocab-current" aria-live="polite"></strong>
+          <button class="pill" id="vocab-repeat" type="button" aria-label="再听一遍">🔊</button>
+        </div>
+        <p class="vocab-count-row" id="vocab-matches" role="status"></p>
+        <div class="vocab-word-list" id="vocab-words"></div>
+        <p class="context" id="vocab-feedback" role="status"></p>
+      </section>
+      <section class="panel" id="pinyin-rules" aria-labelledby="rules-title">
+        <h2 id="rules-title">普通话怎么拼</h2>
+        <div class="pinyin-rule">
+          <strong>声母＋韵母 → 音节</strong>
+          <p>m ＋ ā → mā（妈）。带上声调一起读。</p>
+          <div class="actions"><button class="pill" type="button" data-read="妈">🔊 mā 妈</button></div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>声调变了，字可能也变了</strong>
+          <p>同样是 ma，听听四声有什么不同。</p>
+          <div class="actions">
+            <button class="pill" type="button" data-read="妈">mā 妈</button><button class="pill" type="button" data-read="麻">má 麻</button>
+            <button class="pill" type="button" data-read="马">mǎ 马</button><button class="pill" type="button" data-read="骂">mà 骂</button>
+          </div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>轻声</strong>
+          <p>māma（妈妈）的第二个 ma 读得轻，写拼音时不标调号。</p>
+          <div class="actions"><button class="pill" type="button" data-read="妈妈">🔊 māma</button></div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>ü 的两点</strong>
+          <p>ü 跟 j、q、x 相拼要省去两点，仍读 ü。和 l 相拼的 lǜ（绿）保留两点。</p>
+          <div class="actions"><button class="pill" type="button" data-read="居">jū 居</button><button class="pill" type="button" data-read="区">qū 区</button><button class="pill" type="button" data-read="需">xū 需</button><button class="pill" type="button" data-read="绿">lǜ 绿</button></div>
+        </div>
+        <p class="official-links">家长参考 <a href="https://www.moe.gov.cn/jyb_xwfb/moe_2082/siju/yywzxxgls/ztzl_yywzgfbz/195802/t19580201_186000.html" target="_blank" rel="noopener">汉语拼音方案</a> · <a href="https://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/201207/t20120717_139437.html" target="_blank" rel="noopener">教育部 · 汉语拼音正词法基本规则</a></p>
+      </section>
+    </div>
+  </main>
+  <footer><nav class="language-links" aria-label="练习首页"><a href="/">← 返回练习首页</a></nav></footer>
+</div>
+</body>
+</html>
