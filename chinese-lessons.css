@@ -253,3 +253,10 @@
     min-height:44px; max-width:100%; padding:7px 11px; border:1px solid var(--line);
     border-radius:10px; background:var(--white); color:var(--ink); font:inherit;
   }
+
+  .slots[data-layout="solo"] { grid-template-columns:62px; }
+  .poem-build:has(#poem-board:not([hidden])) { padding:10px; margin:0 0 12px; border-radius:12px; background:#f1f4e8; }
+  .poem-row { display:flex; flex-wrap:wrap; gap:5px; margin:3px 0; }
+  .poem-cell { display:grid; place-items:center; width:44px; min-height:43px; border:1px solid transparent; border-radius:6px; font-size:1.3rem; }
+  .poem-cell.current { border-color:#a7b889; background:#fffdf6; }
+  .poem-cell rt { font-size:.64rem; color:var(--muted); }
