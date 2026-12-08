@@ -253,7 +253,7 @@ try {
   el('storage-note').textContent = '当前浏览器无法读取已保存的进度。';
 }
 
-const itemIndex = () => mode === 0 ? characterOrder[positions[mode]] : positions[mode];
+const itemIndex = (position = positions[mode]) => mode === 0 ? characterOrder[position] : position;
 const item = () => lessons[mode].items[itemIndex()];
 const key = () => mode + ':' + itemIndex();
 const button = (label, className, action) => {
@@ -504,6 +504,38 @@ function endDrag(event) {
   if (target) place(choice, Number(target.dataset.slot));
 }
 
+const questionPicker = el('question-picker');
+
+function pickerLabel(question) {
+  if (mode === 1) return question.context.split(' · 选一句')[0];
+  if (mode === 5) return question.guide ? question.guide.verb + question.guide.given + question.answer : question.answer;
+  return question.label || question.answer;
+}
+
+function updateQuestionPicker() {
+  if (!questionPicker) return;
+  if (questionPicker.dataset.mode !== String(mode)) {
+    const label = ['选字','选场景','选成语','选古诗','选字','选词','选字','选音节'][mode];
+    el('question-picker-label').textContent = label;
+    const questions = lessons[mode].items;
+    questionPicker.replaceChildren(...questions.map((_, position) => {
+      const option = document.createElement('option');
+      option.value = String(position);
+      option.textContent = pickerLabel(questions[itemIndex(position)]);
+      return option;
+    }));
+    questionPicker.dataset.mode = String(mode);
+  }
+  questionPicker.value = String(positions[mode]);
+}
+
+questionPicker?.addEventListener('change', () => {
+  const position = Number(questionPicker.value);
+  if (!Number.isInteger(position) || position === positions[mode] || position < 0 || position >= lessons[mode].items.length) return;
+  positions[mode] = position;
+  start();
+});
+
 function start() {
   clearDrag();
   if (pandaFeedback) pandaFeedback.hidden = true;
@@ -563,6 +595,7 @@ function start() {
   el('exercise-panel').classList.toggle('pinyin-blend', Boolean(question.pinyinBlend));
   el('exercise-panel').classList.toggle('flag-game', Boolean(question.flagGame));
   el('mode-title').textContent = lessons[mode].title;
+  updateQuestionPicker();
   el('context').textContent = question.context;
   el('question').textContent = question.prompt;
   const pictures = question.pictures || [];
