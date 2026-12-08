@@ -83,19 +83,21 @@
   .slots[data-layout="stack"]::before { grid-area:2 / 1; }
   .slots[data-layout="side"] .slot:nth-child(2) { grid-column:3; }
   .slots[data-layout="stack"] .slot:nth-child(2) { grid-row:3; }
-  .slots[data-layout="surround"] { grid-template:130px / 130px; }
-  .slots[data-layout="surround"] .slot { grid-area:1 / 1; }
-  .slots[data-layout="surround"] .slot:first-child {
+  .slots:is([data-layout="surround"], [data-layout="gate"]) { grid-template:130px / 130px; }
+  .slots:is([data-layout="surround"], [data-layout="gate"]) .slot { grid-area:1 / 1; }
+  .slots:is([data-layout="surround"], [data-layout="gate"]) .slot:first-child {
     width:100%; height:100%; display:grid; align-content:start; justify-content:start;
     padding:5px 9px; border-width:2px; border-radius:14px;
   }
-  .slots[data-layout="surround"] .slot.outline-piece {
+  .slots:is([data-layout="surround"], [data-layout="gate"]) .slot.outline-piece {
     font-size:0; border:5px solid var(--green); border-radius:5px; background:var(--leaf);
   }
-  .slots[data-layout="surround"] .slot:nth-child(2) {
+  .slots:is([data-layout="surround"], [data-layout="gate"]) .slot:nth-child(2) {
     z-index:1; justify-self:center; width:60px; min-height:56px; background:var(--white);
   }
-  .slots[data-layout="surround"] .slot:nth-child(2).matched { background:var(--leaf); }
+  .slots:is([data-layout="surround"], [data-layout="gate"]) .slot:nth-child(2).matched { background:var(--leaf); }
+  .slots[data-layout="gate"] .slot:first-child { border-bottom:0; }
+  .slots[data-layout="gate"] .slot.outline-piece { border-bottom:0; }
   .slot.drop { outline:2px solid var(--green); }
   .ghost { position:fixed; z-index:3; pointer-events:none; transform:translate(-50%,-50%); box-shadow:0 4px 16px #163e3533; }
   .primary { background:var(--green); color:white; border-color:var(--green); font-weight:750; }
@@ -180,7 +182,7 @@
 'use strict';
 const partNames = {
   氵:'三点水', 可:'可', 口:'口字', 木:'木字', 日:'日字', 青:'青字',
-  月:'月字', 讠:'言字旁', 忄:'竖心旁', 艹:'草字头', 田:'田字', 禾:'禾字', 囗:'大方框'
+  月:'月字', 讠:'言字旁', 忄:'竖心旁', 艹:'草字头', 田:'田字', 禾:'禾字', 囗:'大方框', 小:'小字', 大:'大字', 亻:'单人旁', 门:'门字框'
 };
 const character = (word, pinyin, parts, distractors, clue, tip, detail, pictures, layout = 'side') => ({
   context:'点选或拖动部件，把它们放到正确的位置。',
@@ -262,7 +264,10 @@ const lessons = [
     character('明','míng',['日','月'],['木','口'],'太阳和月亮都能带来光。听一听，明亮的明。','先放“日”，再放“月”。','日和月并排在一起，组成明。',[['☀️','太阳'],['🌙','月亮']]),
     character('林','lín',['木','木'],['日','口'],'好多树长在一起，那是树林。听一听，林。','两个空格里都放“木”。','两个木并排，像树挨着树，组成林。',[['🌳','一棵树'],['🌳','另一棵树']]),
     character('苗','miáo',['艹','田'],['口','禾'],'田里长出了小绿芽。听一听，幼苗的苗。','把草字头放进上面的空格，把“田”放进下面。','草字头在田字上方，合起来是幼苗的苗。',[['🌱','小苗'],['🌾','田地']],'stack'),
-    character('回','huí',['囗','口'],['日','田'],'玩了一天，我们回家啦！听一听，回。','把像围墙的大方框放在外面，把小“口”放进中间。','外面是大方框，里面是小口。大框围住小口，组成回。',[['🏠','回家']],'surround')
+    character('回','huí',['囗','口'],['日','田'],'玩了一天，我们回家啦！听一听，回。','把像围墙的大方框放在外面，把小“口”放进中间。','外面是大方框，里面是小口。大框围住小口，组成回。',[['🏠','回家']],'surround'),
+    character('尖','jiān',['小','大'],['日','木'],'看铅笔尖，最顶上一点小小的，下面越来越宽。这是尖尖的尖。','小在上，大在下。','小在上，大在下，拼出尖。铅笔写字的一端尖尖的。',[['✏️','尖尖的铅笔']],'stack'),
+    character('休','xiū',['亻','木'],['日','口'],'走累了，一个人靠在树边歇一歇。听一听，休息的休。','把单人旁和木字并排放，单人旁靠在木的左边。','单人旁像一个人，木像一棵树。人靠在树边休息，记作休。',[['🧍','一个人'],['🌳','一棵树']]),
+    character('问','wèn',['门','口'],['日','木'],'来到门口，开口问一声：有人在吗？听一听，请问的问。','把门字框放外面，小口放进门里。','门字框围住小口，记作问。想知道一件事，就可以开口问。',[['🚪','门'],['💬','开口说话']],'gate')
   ]},
   {title:'日常对话', icon:'说', items:[
     dialogue('早上见到老师','老师：小朋友，早上好！','老师，早上好！',['老师，再见！','我吃饱了。'],'见面时可以向老师问好。','跟读一遍，再试着把“老师”换成“奶奶”。','👋'),
@@ -316,6 +321,8 @@ const lessons = [
   ]}
 ];
 const modeOrder = [0,5,1,2,3,4];
+// Keep the original item indexes for progress saved before the examples were reordered.
+const characterOrder = [4,3,7,8,9,6,0,1,2,5];
 
 const el = id => document.getElementById(id);
 const storageKey = 'chinese-growth-v1';
@@ -338,8 +345,9 @@ try {
   el('storage-note').textContent = '当前浏览器无法读取已保存的进度。';
 }
 
-const item = () => lessons[mode].items[positions[mode]];
-const key = () => mode + ':' + positions[mode];
+const itemIndex = () => mode === 0 ? characterOrder[positions[mode]] : positions[mode];
+const item = () => lessons[mode].items[itemIndex()];
+const key = () => mode + ':' + itemIndex();
 const button = (label, className, action) => {
   const element = document.createElement('button');
   element.type = 'button';
@@ -389,7 +397,7 @@ function renderPicks() {
   const question = item();
   const isSentence = Boolean(question.sentence);
   const hasSlots = isSentence || Boolean(question.parts);
-  const positionsByShape = {side:['左', '右'], stack:['上', '下'], surround:['外框', '里面']};
+  const positionsByShape = {side:['左', '右'], stack:['上', '下'], surround:['外框', '里面'], gate:['门框', '里面']};
   const positionNames = positionsByShape[question.layout];
   const slots = el('slots');
   if (question.layout) slots.dataset.layout = question.layout;
@@ -403,7 +411,7 @@ function renderPicks() {
       el('choices').children[choice].focus();
     });
     slot.dataset.slot = index;
-    if (question.layout === 'surround' && index === 0 && options[choice] === question.parts[0]) {
+    if ((question.layout === 'surround' || question.layout === 'gate') && index === 0 && options[choice] === question.parts[0]) {
       slot.classList.add('outline-piece');
     }
     if (solved) slot.classList.add('matched');
