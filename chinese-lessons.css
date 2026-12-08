@@ -217,3 +217,7 @@
   .flag-game .flag-choice[aria-pressed=true] { background:#e3ebd4; border-color:var(--green); }
   .flag-game #answer { font-size:clamp(2rem,7vw,3rem); }
   .character-video { display:table; color:var(--green); margin-top:8px; font-weight:650; }
+
+  .pinyin-blend .slot.empty { font-size:.9rem; }
+  .pinyin-blend #question { font-size:1.45rem; }
+  .pinyin-blend #answer { font-size:clamp(2rem,7vw,2.8rem); }
