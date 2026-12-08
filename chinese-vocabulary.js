@@ -19,7 +19,7 @@ const from = params.get('from');
 if (from === 'word-placement' || from === 'dialogue') {
   const practiceLink = byId('return-to-practice');
   const index = params.get('question');
-  practiceLink.href = './chinese-growth-5.0.1.html?practice=' + from + '&question=' + encodeURIComponent(index || '0');
+  practiceLink.href = './chinese-growth-5.0.2.html?practice=' + from + '&question=' + encodeURIComponent(index || '0');
   practiceLink.textContent = '← 返回刚才的练习';
 }
 
@@ -45,6 +45,13 @@ function selectWord(word) {
   selectedWord = word;
   byId('vocab-current').textContent = word;
   byId('vocab-selected').hidden = false;
+  const play = byId('vocab-play');
+  if (play) {
+    const query = '?practice=vocabulary&word=' + encodeURIComponent(word);
+    byId('vocab-play-listen').href = './chinese-growth.html' + query;
+    byId('vocab-play-sentence').href = './chinese-growth-5.0.2.html' + query;
+    play.hidden = false;
+  }
   for (const control of wordList.children) control.setAttribute('aria-pressed', String(control.textContent === word));
   speakVocabulary(word);
 }
@@ -65,6 +72,8 @@ function renderWords() {
   if (!words.includes(selectedWord)) {
     selectedWord = '';
     byId('vocab-selected').hidden = true;
+    const play = byId('vocab-play');
+    if (play) play.hidden = true;
   }
   byId('vocab-matches').textContent = words.length ? words.length + ' 个词' : '没有找到这个词。';
 }
