@@ -138,7 +138,15 @@ const lessons = [
     pictureWord('口','kǒu','👄','嘴巴','◯',['日','山'],'嘴巴张开有一个轮廓。“口”字也有一圈闭合的线。'),
     pictureWord('水','shuǐ','🌊','流水','≈',['木','月'],'看水流怎么弯弯曲曲地往前走。“水”字里的笔画向不同方向伸开。'),
     pictureWord('人','rén','🚶','一个人','⋀',['山','木'],'张开两条腿站一站。“人”字也有两笔，向两边伸开。'),
-    pictureWord('田','tián','🌾','一块田','⊞',['口','日'],'田地分成一小块一小块。看看“田”里面的横线和竖线。')
+    pictureWord('田','tián','🌾','一块田','⊞',['口','日'],'田地分成一小块一小块。看看“田”里面的横线和竖线。'),
+    {
+      flagGame:true, context:'看图认字', prompt:'把小旗插在中间。', listen:'你能把小旗插在中间吗？',
+      pictures:[['🚩','等着插上的小旗']], answer:'中间', label:'中 · zhōng',
+      choices:['左边','右边'], hint:'找找两边各有一个旗座的地方。',
+      detail:'小旗在中间。看，“中”的一竖也穿过方框的中间。',
+      speech:'中。小旗在中间，中间的中。',
+      video:'https://tv.cctv.com/2022/04/03/VIDE7qRtbkEOj7Q0M7FwKNDS220403.shtml'
+    }
   ]},
   {title:'词语归位', icon:'词', items:[
     fillWord('🛒 出门购物','🛒','我们一起','购物','吧！',['钓鱼','看书'],'我们去商店买东西，这就叫购物。','家里的牛奶喝完了，苹果也只剩一个。'),
@@ -209,6 +217,10 @@ if (olderArea && ['dialogue', 'word-placement'].includes(practiceParams.get('pra
   if (Number.isInteger(index) && index >= 0 && index < lessons[mode].items.length) positions[mode] = index;
 }
 let picks = [];
+if (!olderArea && practiceParams.get('character') === '中') {
+  const flagIndex = lessons[4].items.findIndex(question => question.flagGame);
+  if (flagIndex >= 0) positions[4] = flagIndex;
+}
 let options = [];
 let solved = false;
 let drag = null;
@@ -365,10 +377,21 @@ function renderPicks() {
         picks[0] = index;
         report('');
         renderPicks();
-        el('choices').children[index].focus();
+        if (question.flagGame) checkAnswer();
+        if (!solved) el('choices').children[index].focus();
         if (question.context.endsWith('选一句合适的回答') && window.speechSynthesis) speak(choice);
       }
     });
+    if (question.flagGame) {
+      control.classList.add('flag-choice');
+      control.setAttribute('aria-label', choice + '的旗座');
+      control.textContent = '';
+      const flag = document.createElement('span');
+      flag.className = 'flag-marker';
+      flag.setAttribute('aria-hidden', 'true');
+      flag.textContent = picks[0] === index ? '🚩' : '';
+      control.append(flag);
+    }
     const picture = question.pictureChoices?.[choice];
     if (picture) {
       const icon = document.createElement('span');
@@ -389,7 +412,7 @@ function renderPicks() {
     }
     return control;
   }));
-  el('check').hidden = solved || hasSlots;
+  el('check').hidden = solved || hasSlots || question.flagGame;
   el('check').disabled = picks.includes(null);
 }
 
@@ -493,8 +516,8 @@ function start() {
   storyIndex = 0;
   solved = false;
   picks = Array(question.parts?.length || 1).fill(null);
-  options = [...question.choices, ...(question.parts || [question.answer])];
-  for (let index = options.length - 1; index > 0; index--) {
+  options = question.flagGame ? ['左边','中间','右边'] : [...question.choices, ...(question.parts || [question.answer])];
+  for (let index = question.flagGame ? 0 : options.length - 1; index > 0; index--) {
     const other = Math.floor(Math.random() * (index + 1));
     [options[index], options[other]] = [options[other], options[index]];
   }
@@ -503,6 +526,7 @@ function start() {
   el('dialogue-activities').hidden = mainMode !== 1;
   dialogueButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
   el('exercise-panel').classList.toggle('pinyin-game', mode === 6);
+  el('exercise-panel').classList.toggle('flag-game', Boolean(question.flagGame));
   el('mode-title').textContent = lessons[mode].title;
   el('context').textContent = question.context;
   el('question').textContent = question.prompt;
@@ -631,7 +655,17 @@ function checkAnswer() {
     comparison.append(shape, ' → ', question.answer);
   }
   el('answer').textContent = question.label || question.answer;
-  el('explanation').textContent = question.detail;
+  const explanation = el('explanation');
+  explanation.textContent = question.detail;
+  if (question.video) {
+    const link = document.createElement('a');
+    link.className = 'character-video';
+    link.href = question.video;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '▶ 看央视讲「中」';
+    explanation.append(link);
+  }
   el('result').hidden = false;
   showSceneVocabulary();
   if (question.sentence) {
@@ -644,6 +678,7 @@ function checkAnswer() {
   updateProgress();
   renderPicks();
   el('next').focus();
+  if (question.flagGame) speak(question.speech);
 }
 
 function renderStory() {
