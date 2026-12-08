@@ -58,6 +58,26 @@
   .tile { cursor:grab; touch-action:none; }
   .tile:disabled { opacity:.5; }
   .slot { border-style:dashed; background:#f1f4e8; }
+  .slots[data-layout] { display:grid; width:max-content; align-items:center; gap:6px; }
+  .slots[data-layout] .slot { width:62px; min-height:58px; padding:4px; }
+  .slots[data-layout="side"] { grid-template-columns:62px 20px 62px; }
+  .slots[data-layout="stack"] { grid-template-rows:58px 20px 58px; justify-items:center; }
+  .slots[data-layout="side"]::before,.slots[data-layout="stack"]::before {
+    content:"+"; grid-area:1 / 2; text-align:center; color:var(--muted); font-weight:800;
+  }
+  .slots[data-layout="stack"]::before { grid-area:2 / 1; }
+  .slots[data-layout="side"] .slot:nth-child(2) { grid-column:3; }
+  .slots[data-layout="stack"] .slot:nth-child(2) { grid-row:3; }
+  .slots[data-layout="surround"] { grid-template:130px / 142px; }
+  .slots[data-layout="surround"] .slot { grid-area:1 / 1; }
+  .slots[data-layout="surround"] .slot:first-child {
+    width:100%; height:100%; display:grid; align-content:start; justify-content:start;
+    padding:5px 9px; border-width:2px; border-radius:14px;
+  }
+  .slots[data-layout="surround"] .slot:nth-child(2) {
+    z-index:1; justify-self:center; width:60px; min-height:56px; background:var(--white);
+  }
+  .slots[data-layout="surround"] .slot:nth-child(2).matched { background:var(--leaf); }
   .slot.drop { outline:2px solid var(--green); }
   .ghost { position:fixed; z-index:3; pointer-events:none; transform:translate(-50%,-50%); box-shadow:0 4px 16px #163e3533; }
   .primary { background:var(--green); color:white; border-color:var(--green); font-weight:750; }
@@ -140,14 +160,15 @@
 </div>
 <script>
 'use strict';
-const character = (word, pinyin, parts, distractors, clue, tip, detail) => ({
+const character = (word, pinyin, parts, distractors, clue, tip, detail, pictures, layout = 'side') => ({
   context:'点选或拖动部件，把它们放到正确的位置。',
   prompt:clue, hint:tip, answer:word, label:word + ' · ' + pinyin, parts,
-  choices:distractors, detail, speech:word + '。' + detail
+  choices:distractors, detail, speech:word + '。' + detail, pictures, layout, listen:clue
 });
+const spokenDialogue = line => line.replace(/^([^：]+)：/, '$1说，');
 const dialogue = (scene, line, answer, distractors, hint, detail, picture) => ({
   context:scene + ' · 选一句合适的回答', prompt:line, answer, choices:distractors,
-  hint, detail, speech:line + '。' + answer, pictures:picture ? [[picture, scene]] : []
+  hint, detail, listen:spokenDialogue(line), speech:spokenDialogue(line) + ' ' + answer, pictures:picture ? [[picture, scene]] : []
 });
 const idiom = (phrase, line, answer, distractors, hint, detail, pictures, pictureChoices, listen) => ({
   context:'看图补成语', prompt:line, answer, choices:distractors, hint, label:phrase,
@@ -213,12 +234,13 @@ const stories = {
 };
 const lessons = [
   {title:'偏旁拼字', icon:'拼', items:[
-    character('河','hé',['氵','可'],['口','木'],'hé · 小鱼在这条水道里游。','左边是三点水。','河水。三点水提示这个字跟水有关。'),
-    character('晴','qíng',['日','青'],['月','氵'],'qíng · 阳光灿烂，今天是个好天气。','左边是日字旁。','晴天。日字旁让我们想到太阳。'),
-    character('请','qǐng',['讠','青'],['日','忄'],'qǐng · 想礼貌地借东西，先说哪个字？','左边是言字旁。','请问。言字旁提示这个字跟说话有关。'),
-    character('明','míng',['日','月'],['木','口'],'míng · 和“亮”组成一个词。','把日和月放在一起，日放左边。','明亮。日和月都能让人联想到光。'),
-    character('林','lín',['木','木'],['日','口'],'lín · 很多树长在一起，可以叫树什么？','左右两边都是木。','树林。两个木并排组成林。'),
-    character('苗','miáo',['艹','田'],['口','禾'],'miáo · 种子刚长出来的小小芽，可以叫幼什么？','草字头在田字上方。','幼苗。苗是上下结构，草字头提示它跟植物有关。')
+    character('河','hé',['氵','可'],['口','木'],'小鱼在小河里游。听一听，河。','把三点水放在靠前的空格，再放“可”。','左边的三点水跟水有关。右边是可。合起来是河，小河的河。',[['🌊','河水'],['🐟','小鱼']]),
+    character('晴','qíng',['日','青'],['月','氵'],'太阳出来啦，今天是晴天。听一听，晴。','把“日”放在左边，“青”放在右边。','晴天有太阳，所以“晴”有日字旁。',[['☀️','晴天']]),
+    character('请','qǐng',['讠','青'],['日','忄'],'想借彩笔，可以说：请借我一支彩笔。听一听，请。','先放言字旁，再放“青”。','言字旁让人想到说话。开口借东西，可以说“请”。',[['💬','说话'],['🖍️','彩笔']]),
+    character('明','míng',['日','月'],['木','口'],'太阳和月亮都能带来光。听一听，明亮的明。','先放“日”，再放“月”。','日和月并排在一起，组成明。',[['☀️','太阳'],['🌙','月亮']]),
+    character('林','lín',['木','木'],['日','口'],'好多树长在一起，那是树林。听一听，林。','两个空格里都放“木”。','两个木并排，像树挨着树，组成林。',[['🌳','一棵树'],['🌳','另一棵树']]),
+    character('苗','miáo',['艹','田'],['口','禾'],'田里长出了小绿芽。听一听，幼苗的苗。','把草字头放进上面的空格，把“田”放进下面。','草字头在田字上方，合起来是幼苗的苗。',[['🌱','小苗'],['🌾','田地']],'stack'),
+    character('回','huí',['囗','口'],['日','田'],'玩了一天，我们回家啦！听一听，回。','把像围墙的大方框放在外面，把小“口”放进中间。','外面是大方框，里面是小口。大框围住小口，组成回。',[['🏠','回家']],'surround')
   ]},
   {title:'日常对话', icon:'说', items:[
     dialogue('早上见到老师','老师：小朋友，早上好！','老师，早上好！',['老师，再见！','我吃饱了。'],'见面时可以向老师问好。','跟读一遍，再试着把“老师”换成“奶奶”。','👋'),
@@ -323,7 +345,7 @@ const modeButtons = lessons.map((lesson, index) => {
 el('modes').append(...modeOrder.map(index => modeButtons[index]));
 
 function report(message, error = false, symbol = error ? '↻' : '✓') {
-  const compact = Boolean(item().sentence);
+  const compact = Boolean(item().sentence || item().parts);
   el('status-text').textContent = message;
   el('status-icon').textContent = symbol;
   el('status-icon').hidden = !compact || !message;
@@ -334,7 +356,7 @@ function updateProgress() {
   const total = lessons[mode].items.length;
   const count = lessons[mode].items.filter((_, index) => completed.has(mode + ':' + index)).length;
   const progressLabel = '第 ' + (positions[mode] + 1) + ' / ' + total + ' 题 · 已完成 ' + count;
-  el('counter').textContent = item().sentence ? (positions[mode] + 1) + ' / ' + total : progressLabel;
+  el('counter').textContent = (item().sentence || item().parts) ? (positions[mode] + 1) + ' / ' + total : progressLabel;
   el('counter').setAttribute('aria-label', progressLabel);
   el('progress').max = total;
   el('progress').value = count;
@@ -345,17 +367,21 @@ function renderPicks() {
   const question = item();
   const isSentence = Boolean(question.sentence);
   const hasSlots = isSentence || Boolean(question.parts);
-  const positionNames = isSentence ? ['＿'] : question.answer === '苗' ? ['上', '下'] : ['左', '右'];
+  const positionsByShape = {side:['左', '右'], stack:['上', '下'], surround:['外框', '里面']};
+  const positionNames = positionsByShape[question.layout];
+  const slots = el('slots');
+  if (question.layout) slots.dataset.layout = question.layout;
+  else delete slots.dataset.layout;
   el('slots').hidden = !hasSlots;
   el('slots').replaceChildren(...(hasSlots ? picks.map((choice, index) => {
-    const slot = button(choice === null ? positionNames[index] : options[choice], 'slot', () => {
+    const slot = button(choice === null ? (isSentence ? '＿' : '') : options[choice], 'slot', () => {
       picks[index] = null;
       report('');
       renderPicks();
       el('choices').children[choice].focus();
     });
     slot.dataset.slot = index;
-    if (solved && isSentence) slot.classList.add('matched');
+    if (solved) slot.classList.add('matched');
     slot.disabled = solved || choice === null;
     slot.setAttribute('aria-label', (isSentence ? '词语空格：' : positionNames[index] + '部件：') + (choice === null ? '空' : options[choice] + '，点击移除'));
     return slot;
@@ -460,12 +486,12 @@ function start() {
   window.speechSynthesis?.cancel();
   const question = item();
   const sentence = el('sentence');
-  const compact = Boolean(question.sentence);
+  const compact = Boolean(question.sentence || question.parts);
   el('exercise-panel').classList.toggle('word-game', compact);
   for (const id of ['mode-title', 'context', 'question', 'status-text', 'explanation', 'storage-note']) {
-    el(id).classList.toggle('assistive-text', compact);
+    el(id).classList.toggle('assistive-text', compact && (id !== 'explanation' || !question.parts));
   }
-  sentence.hidden = !compact;
+  sentence.hidden = !question.sentence;
   if (question.sentence) {
     const [before, after] = question.sentence;
     el('sentence-before').textContent = before;
@@ -505,12 +531,13 @@ function start() {
   const controls = [
     ['listen', '🔊', '听题'],
     ['hint', '💡', '提示'],
+    ['check', '✓', '检查答案'],
     ['read', '🔊', '听完整答案'],
     ['next', last ? '↺' : '→', last ? '回到本项第一题' : '下一题']
   ];
   for (const [id, icon, label] of controls) {
     const control = el(id);
-    control.textContent = compact ? icon : id === 'next' ? label + ' ' + icon : icon + ' ' + label;
+    control.textContent = compact ? icon : id === 'next' ? label + ' ' + icon : id === 'check' ? label : icon + ' ' + label;
     control.setAttribute('aria-label', label);
     control.title = label;
   }
@@ -675,7 +702,7 @@ el('hint').addEventListener('click', () => {
 });
 el('listen').addEventListener('click', () => {
   const question = item();
-  const clue = question.parts ? question.answer + '。' + question.prompt.split(' · ')[1] : question.prompt.replace('＿', '，这里缺一个字');
+  const clue = question.prompt.replace('＿', '，这里缺一个字');
   speak(question.listen || clue);
 });
 el('read').addEventListener('click', () => speak(item().speech));
