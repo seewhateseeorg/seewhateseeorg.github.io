@@ -84,6 +84,13 @@ const pinyinWord = (word, pinyin, phrase, choices, picture) => ({
   listen:word + '。' + phrase + '。', hint:phrase + '。', label:word + ' · ' + pinyin,
   detail:picture + ' ' + phrase, speech:word + '。' + phrase + '。'
 });
+const blendPinyin = (word, pinyin, initial, final, choices, tone, picture, phrase) => ({
+  pinyinBlend:true, context:'把声母和韵母放进两个空格。', prompt:tone, parts:[initial,final], choices,
+  layout:'side', pictures:[[picture, phrase]], answer:word, label:pinyin + ' · ' + word,
+  listen:word + '。' + phrase + '。', hint:'先听开头，再听后面的音。',
+  detail:initial + ' ＋ ' + final + '，加上' + tone + '，读 ' + pinyin + '。',
+  speech:word + '。' + phrase + '。'
+});
 const lessons = [
   {title:'偏旁认字', icon:'拼', items:[
     character('河','hé',['氵','可'],['口','木'],'看图，蓝色的水沿着两岸之间弯弯地往前流。这是一条小河。听一听，小河的河。','把三点水放在靠前的空格，再放“可”。','左边的三点水跟水有关。右边是可。合起来是河，小河的河。',[['river','一条蓝色小河弯弯地流过两片绿草地，两岸都能看见']]),
@@ -167,6 +174,16 @@ const lessons = [
     pinyinWord('口','kǒu','张口的口',['日','田'],'👄'),
     pinyinWord('人','rén','大人的人',['大','木'],'🚶'),
     pinyinWord('田','tián','田地的田',['口','日'],'🌾')
+  ] },
+  {title:'拼读拖拽', icon:'拼', items:[
+    blendPinyin('妈','mā','m','a',['b','o'],'一声','👩','妈妈的妈'),
+    blendPinyin('八','bā','b','a',['p','e'],'一声','8️⃣','数字八'),
+    blendPinyin('兔','tù','t','u',['d','i'],'四声','🐇','小兔的兔'),
+    blendPinyin('路','lù','l','u',['n','a'],'四声','🛣️','走路的路'),
+    blendPinyin('花','huā','h','ua',['g','ou'],'一声','🌸','小花的花'),
+    blendPinyin('书','shū','sh','u',['s','a'],'一声','📚','看书的书'),
+    blendPinyin('你','nǐ','n','i',['l','u'],'三声','👋','你好的你'),
+    blendPinyin('狗','gǒu','g','ou',['k','ao'],'三声','🐶','小狗的狗')
   ]}
 ];
 const sceneVocabulary = {
@@ -199,7 +216,7 @@ const sceneVocabulary = {
 };
 const olderArea = document.body.dataset.area === 'older';
 const modeOrder = olderArea ? [1,2,3] : [4,6,0];
-const units = ['个字','段对话','个成语','首古诗','个字','个句子','个字'];
+const units = ['个字','段对话','个成语','首古诗','个字','个句子','个字','个音节'];
 const itemCount = index => lessons[index].items.length + units[index];
 // Keep the original item indexes for progress saved before the examples were reordered.
 const characterOrder = [4,3,7,8,10,9,6,0,1,2,5];
@@ -286,6 +303,15 @@ if (olderArea) {
   }
 }
 
+const pinyinButtons = new Map();
+const pinyinActivities = el('pinyin-activities');
+if (pinyinActivities) {
+  for (const [index, title] of [[6,'听音认字'],[7,'拼读拖拽']]) {
+    const control = button(title + ' · ' + itemCount(index), 'pill', () => selectMode(index));
+    pinyinButtons.set(index, control);
+    pinyinActivities.append(control);
+  }
+}
 const hero = document.querySelector('.hero');
 let gesture;
 let changingArea = false;
@@ -317,7 +343,8 @@ window.addEventListener('pageshow', () => {
 });
 
 function report(message, error = false, symbol = error ? '↻' : '✓') {
-  const compact = Boolean(item().sentence || item().parts);
+  const question = item();
+  const compact = Boolean(question.sentence || (question.parts && !question.pinyinBlend));
   el('status-text').textContent = message;
   el('status-icon').textContent = symbol;
   el('status-icon').hidden = !compact || !message;
@@ -340,19 +367,20 @@ function renderPicks() {
   const isSentence = Boolean(question.sentence);
   const hasSlots = isSentence || Boolean(question.parts);
   const positionsByShape = {side:['左', '右'], stack:['上', '下'], surround:['外框', '里面'], gate:['门框', '里面']};
-  const positionNames = positionsByShape[question.layout];
+  const positionNames = question.pinyinBlend ? ['声母','韵母'] : positionsByShape[question.layout];
   const slots = el('slots');
   if (question.layout) slots.dataset.layout = question.layout;
   else delete slots.dataset.layout;
   el('slots').hidden = !hasSlots;
   el('slots').replaceChildren(...(hasSlots ? picks.map((choice, index) => {
-    const slot = button(choice === null ? (isSentence ? '＿' : '') : options[choice], 'slot', () => {
+    const slot = button(choice === null ? (isSentence ? '＿' : question.pinyinBlend ? positionNames[index] : '') : options[choice], 'slot', () => {
       picks[index] = null;
       report('');
       renderPicks();
       el('choices').children[choice].focus();
     });
     slot.dataset.slot = index;
+    slot.classList.toggle('empty', choice === null);
     if ((question.layout === 'surround' || question.layout === 'gate') && index === 0 && options[choice] === question.parts[0]) {
       slot.classList.add('outline-piece');
     }
@@ -365,7 +393,9 @@ function renderPicks() {
     const control = button(choice, hasSlots ? 'choice tile' : 'choice', event => {
       if (hasSlots) {
         if (suppressPointerClick && event.detail > 0) return;
-        const empty = isSentence ? 0 : picks.indexOf(null);
+        const empty = isSentence ? 0 : question.pinyinBlend
+          ? Number(choice !== question.parts[0] && choice !== question.choices[0])
+          : picks.indexOf(null);
         if (empty === -1) {
           report('先点一下已放入的部件，把它取出来。');
           speak(partNames[choice] || choice);
@@ -422,7 +452,7 @@ function place(choice, slot) {
   renderPicks();
   const question = item();
   if (question.parts || question.sentence) checkAnswer();
-  if (question.parts) {
+  if (question.parts && !question.pinyinBlend) {
     const part = partNames[options[choice]] || options[choice];
     speak(solved ? part + '。' + question.answer + '。' : part);
   }
@@ -479,9 +509,9 @@ function start() {
   window.speechSynthesis?.cancel();
   const question = item();
   const sentence = el('sentence');
-  const compact = Boolean(question.sentence || question.parts);
+  const compact = Boolean(question.sentence || (question.parts && !question.pinyinBlend));
   el('exercise-panel').classList.toggle('word-game', compact);
-  el('exercise-panel').classList.toggle('character-game', Boolean(question.parts));
+  el('exercise-panel').classList.toggle('character-game', Boolean(question.parts && !question.pinyinBlend));
   for (const id of ['mode-title', 'context', 'question', 'status-text', 'explanation', 'storage-note']) {
     el(id).classList.toggle('assistive-text', compact && (id !== 'explanation' || !question.parts));
   }
@@ -521,11 +551,14 @@ function start() {
     const other = Math.floor(Math.random() * (index + 1));
     [options[index], options[other]] = [options[other], options[index]];
   }
-  const mainMode = mode === 5 ? 1 : mode;
+  const mainMode = mode === 5 ? 1 : mode === 7 ? 6 : mode;
   modeButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mainMode === index)));
   el('dialogue-activities').hidden = mainMode !== 1;
   dialogueButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
-  el('exercise-panel').classList.toggle('pinyin-game', mode === 6);
+  if (pinyinActivities) pinyinActivities.hidden = mainMode !== 6;
+  pinyinButtons.forEach((control, index) => control.setAttribute('aria-pressed', String(mode === index)));
+  el('exercise-panel').classList.toggle('pinyin-game', mainMode === 6);
+  el('exercise-panel').classList.toggle('pinyin-blend', Boolean(question.pinyinBlend));
   el('exercise-panel').classList.toggle('flag-game', Boolean(question.flagGame));
   el('mode-title').textContent = lessons[mode].title;
   el('context').textContent = question.context;
@@ -678,7 +711,7 @@ function checkAnswer() {
   updateProgress();
   renderPicks();
   el('next').focus();
-  if (question.flagGame) speak(question.speech);
+  if (question.flagGame || question.pinyinBlend) speak(question.speech);
 }
 
 function renderStory() {
