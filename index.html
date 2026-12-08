@@ -62,6 +62,20 @@
     .blank { background: transparent; border: 2px dashed #96733a; }
     summary { cursor: pointer; color: var(--green); font-weight: 750; }
     details p { margin-top: .5rem !important; }
+    .language-nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
+    .language-nav a { background: #fffefa; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .85rem; font-weight: 700; }
+    .chinese-links { margin-block: 1rem; }
+    .chinese-quiz { margin-bottom: 1rem; }
+    .chinese-quiz fieldset { margin-bottom: 0; }
+    .hanzi-options { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .hanzi-options button {
+      min-width: 3.75rem; background: #fffefa; color: var(--ink); border: 1px solid var(--line);
+      font-size: 1.65rem; line-height: 1.2;
+    }
+    .hanzi-options button:hover, .hanzi-options button[aria-pressed="true"] {
+      background: var(--mint); border-color: var(--green);
+    }
+    #hanzi-feedback:not(:empty) { margin-top: .65rem; }
     nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
     @media (max-width: 43rem) {
       .hero, .activities { grid-template-columns: 1fr; }
@@ -79,7 +93,12 @@
       <img src="flower-meadow.jpg" width="1050" height="700" alt="">
     </header>
 
-    <div class="activities">
+    <nav class="language-nav" aria-label="选择学习语言">
+      <a href="#english">练英语</a>
+      <a href="#chinese">学中文</a>
+    </nav>
+
+    <div class="activities" id="english">
     <section aria-labelledby="quiz-heading">
       <h2 id="quiz-heading">我适合玩哪个版本？</h2>
       <p>选两个答案，看看今天可以从哪套练习开始。</p>
@@ -124,7 +143,30 @@
     </section>
     </div>
 
-    <nav aria-label="选择练习">
+    <section class="chinese-links" id="chinese" aria-labelledby="chinese-heading">
+      <h2 id="chinese-heading">学中文 · 汉字小园</h2>
+      <p>从看图认字和拼音开始，也可以练日常对话、成语和古诗。</p>
+      <div class="challenge chinese-quiz">
+        <fieldset id="hanzi-question">
+          <legend>认字自测：哪个字读 mù，意思是「树木」？</legend>
+          <div class="hanzi-options">
+            <button type="button" aria-pressed="false">日</button>
+            <button type="button" aria-pressed="false">木</button>
+            <button type="button" aria-pressed="false">水</button>
+          </div>
+        </fieldset>
+        <p id="hanzi-feedback" role="status"></p>
+      </div>
+      <nav aria-label="选择中文练习">
+        <ul>
+          <li><a href="/phonics-word-game/chinese-growth.html">小宝宝学习区</a></li>
+          <li><a href="/phonics-word-game/chinese-growth-5.0.2.html">大宝宝学习区</a></li>
+          <li><a href="/phonics-word-game/chinese-vocabulary.html">日常词库</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <nav aria-label="选择英语练习">
       <ul>
         <li><a id="spell-link" href="/phonics-word-game/index.html">Sound and Spell · 听音拼读</a></li>
         <li><a id="talk-link" href="/phonics-word-game/kiddo-daily-talk-2.0.0.html#snack-time">Kiddo Daily Talk · 点心时间</a></li>
@@ -133,6 +175,21 @@
     </nav>
   </main>
   <script>
+    const hanziOptions = document.querySelectorAll('#hanzi-question button');
+    const hanziFeedback = document.querySelector('#hanzi-feedback');
+    const hanziHints = {
+      日: '「日」读 rì，可以指太阳。再找找表示树木的字。',
+      木: '答对了！「木」读 mù。试着找一找「林」里有几个「木」。',
+      水: '「水」读 shuǐ，就像「喝水」里的水。再找找表示树木的字。'
+    };
+
+    hanziOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        hanziOptions.forEach(button => button.setAttribute('aria-pressed', String(button === option)));
+        hanziFeedback.textContent = hanziHints[option.textContent];
+      });
+    });
+
     const form = document.querySelector('#placement');
     const result = document.querySelector('#result');
     const practice = {
