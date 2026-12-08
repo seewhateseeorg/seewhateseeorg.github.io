@@ -246,3 +246,10 @@
   @media(prefers-reduced-motion:reduce) {
     .panda-feedback[data-state] .panda-face,.panda-feedback[data-state] .panda-bamboo { animation:none; }
   }
+
+  .question-picker { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .question-picker label { font-weight:750; }
+  .question-picker select {
+    min-height:44px; max-width:100%; padding:7px 11px; border:1px solid var(--line);
+    border-radius:10px; background:var(--white); color:var(--ink); font:inherit;
+  }
