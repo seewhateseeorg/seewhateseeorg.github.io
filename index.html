@@ -3,42 +3,165 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>语言练习 · Language Practice</title>
+  <title>Sound and Spell 英语拼读练习</title>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6095595213280334"
           crossorigin="anonymous"></script>
   <style>
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(145deg,#f4f7ff,#e9f8f3); color:#24324a; font:1rem/1.65 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif; }
-    main { width:min(760px,100%); padding:clamp(20px,5vw,44px); border-radius:28px; background:#fff; box-shadow:0 20px 60px #3045681a; }
-    h1 { margin:0 0 20px; font-size:clamp(2rem,7vw,3.75rem); }
-    nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:14px; }
-    a { display:grid; align-content:start; gap:8px; border:1px solid #d0dcd0; border-radius:20px; padding:24px; background:#edf3ff; color:inherit; text-decoration:none; }
-    a:nth-child(2) { background:#e9f8f3; }
-    a strong { font-size:1.45rem; }
-    a span { color:#43564d; }
-    a:hover { border-color:#4778f5; }
-    a:focus-visible { outline:3px solid #a64c24; outline-offset:4px; }
+    :root {
+      color-scheme: light;
+      --ink: #263a30;
+      --green: #24583e;
+      --line: #cedbcb;
+      --mint: #eaf4e8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #faf8ef; color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; }
+    main { width: min(70rem, calc(100% - 2rem)); margin: 1.5rem auto 2.5rem; }
+    h1, h2 { margin: 0; line-height: 1.2; }
+    h1 { font-size: clamp(2.15rem, 5vw, 4.2rem); letter-spacing: -.045em; }
+    h1 span { display: block; margin-top: .55rem; font-size: .49em; letter-spacing: 0; }
+    h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+    .hero {
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center; overflow: hidden;
+      border: 1px solid #e4d9b9; border-radius: 1.5rem; background: #fff1d4;
+    }
+    .hero-copy { padding: clamp(1.25rem, 4vw, 3.5rem); }
+    .hero-copy p { max-width: 29ch; margin-bottom: 0; }
+    .hero img { display: block; width: 100%; height: 100%; min-height: 14rem; object-fit: cover; object-position: center bottom; }
+    .activities { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; align-items: start; margin-block: 1rem; }
+    section { min-width: 0; background: #fffefa; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); }
+    section > p:first-of-type { margin-top: .5rem; }
+    fieldset { border: 0; padding: 0; margin: 0 0 1.15rem; min-inline-size: 0; }
+    legend { font-weight: 750; padding: 0; margin-bottom: .35rem; }
+    label {
+      display: flex; gap: .7rem; align-items: baseline; padding: .55rem .75rem; margin-top: .35rem;
+      background: #fbfcf8; border: 1px solid var(--line); border-radius: .7rem; cursor: pointer;
+    }
+    label:hover { background: #f0f6ed; }
+    label:has(input:checked) { background: var(--mint); border-color: var(--green); }
+    input { accent-color: var(--green); margin: 0; flex-shrink: 0; }
+    button, #result a {
+      display: inline-block; background: var(--green); color: white; border: 0; border-radius: .65rem;
+      padding: .65rem 1rem; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button:hover, #result a:hover { background: #183f2c; }
+    a { color: var(--green); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid #9d4819; outline-offset: 3px; }
+    #result:not(:empty) { margin-top: 1rem; padding: 1rem; border-radius: .8rem; background: var(--mint); }
+    #result p { margin: .35rem 0 .7rem; }
+    .tiles { display: flex; gap: .55rem; margin-block: .7rem; }
+    .tile {
+      display: grid; justify-items: center; align-content: center; min-width: 3.45rem; min-height: 3.6rem;
+      background: #eaf4e8; border: 1px solid #b8cbb5; border-radius: .7rem; line-height: 1.1;
+    }
+    .tile b { font: 700 2rem/1.1 Georgia, serif; }
+    .tile small { margin-top: .2rem; }
+    .vowel { background: #ffe6a9; border-color: #cfaa53; }
+    .challenge { padding: .85rem; background: #f4f6ed; border-radius: .8rem; }
+    .challenge p { margin: 0; }
+    .blank { background: transparent; border: 2px dashed #96733a; }
+    summary { cursor: pointer; color: var(--green); font-weight: 750; }
+    details p { margin-top: .5rem !important; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    @media (max-width: 43rem) {
+      .hero, .activities { grid-template-columns: 1fr; }
+      .hero img { height: 11rem; min-height: 0; object-position: center 80%; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>选一个练习方向</h1>
-    <nav aria-label="练习方向">
-      <section aria-labelledby="short-a-title">
-  <h2 id="short-a-title">拼读小练习：短音 a</h2>
-  <p>试着把 cat 拆成三个音：/k/、/æ/、/t/。先慢慢读，再把三个音连起来。</p>
-  <p>换掉第一个音，就能读出 hat（帽子）和 mat（垫子）。这三个词中间都是同一个元音。</p>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Sound and Spell <span>英语拼读练习</span></h1>
+        <p>听音拼单词，也可以练习幼儿园日常对话和英语短语。</p>
+      </div>
+      <img src="flower-meadow.jpg" width="1050" height="700" alt="">
+    </header>
 
-  <h3>试一题</h3>
-  <p>想拼出 cat（猫），中间缺哪个字母？<strong>c _ t</strong></p>
-  <details>
-    <summary>看答案和解释</summary>
-    <p>答案是 <strong>a</strong>。把 a 放在 c 和 t 中间，拼成 cat。接着试试把 c 换成 h，读出 hat。</p>
-  </details>
-</section>
-      <a href="/phonics-word-game/index.html"><strong>英语练习</strong><span lang="en">Sound and Spell</span><span>英语拼读、日常对话和常用短语</span></a>
-      <a href="./chinese-growth.html"><strong>中文练习</strong><span>汉字小园</span><span>偏旁拼字、日常对话、成语和古诗</span></a>
+    <div class="activities">
+    <section aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">我适合玩哪个版本？</h2>
+      <p>选两个答案，看看今天可以从哪套练习开始。</p>
+      <form id="placement">
+        <fieldset>
+          <legend>1. 今天最想练什么？</legend>
+          <label><input type="radio" name="goal" value="spell" required> 听清单词里的音，把单词拼出来</label>
+          <label><input type="radio" name="goal" value="talk"> 听懂日常英语，知道怎么回答</label>
+          <label><input type="radio" name="goal" value="unsure"> 两个都想试，还没决定</label>
+        </fieldset>
+        <fieldset>
+          <legend>2. 哪种情况更容易让你卡住？</legend>
+          <label><input type="radio" name="challenge" value="spell" required> 听到 cat，不确定中间是哪一个字母</label>
+          <label><input type="radio" name="challenge" value="talk"> 听到 “Would you like an apple?”，不知道怎么回</label>
+        </fieldset>
+        <button type="submit">看看推荐</button>
+      </form>
+      <div id="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="short-a-title">
+      <h2 id="short-a-title">拼读小练习：短音 a</h2>
+      <p>先慢慢读出三个音，再把它们连起来读成 <strong lang="en">cat</strong>。</p>
+      <div class="tiles" aria-label="c 发 /k/，a 发 /æ/，t 发 /t/">
+        <span class="tile"><b>c</b><small>/k/</small></span>
+        <span class="tile vowel"><b>a</b><small>/æ/</small></span>
+        <span class="tile"><b>t</b><small>/t/</small></span>
+      </div>
+      <p>换掉第一个音，就能读出 <strong lang="en">hat</strong>（帽子）和 <strong lang="en">mat</strong>（垫子）。它们中间都是短音 <strong>/æ/</strong>。</p>
+      <div class="challenge">
+        <p><strong>拼出 cat（猫），中间缺哪个字母？</strong></p>
+        <div class="tiles" aria-label="c、空格、t">
+          <span class="tile"><b>c</b></span>
+          <span class="tile blank"><b>?</b></span>
+          <span class="tile"><b>t</b></span>
+        </div>
+        <details>
+          <summary>看答案和解释</summary>
+          <p>答案是 <strong>a</strong>。把 a 放在 c 和 t 中间，拼成 cat。再试试把 c 换成 h，读出 hat。</p>
+        </details>
+      </div>
+    </section>
+    </div>
+
+    <nav aria-label="选择练习">
+      <ul>
+        <li><a id="spell-link" href="/phonics-word-game/index.html">Sound and Spell · 听音拼读</a></li>
+        <li><a id="talk-link" href="/phonics-word-game/kiddo-daily-talk-2.0.0.html#snack-time">Kiddo Daily Talk · 点心时间</a></li>
+        <li><a href="/phonics-word-game/fixed-collocations-3.0.0.html">Fixed Phrases · 常用搭配</a></li>
+      </ul>
     </nav>
   </main>
+  <script>
+    const form = document.querySelector('#placement');
+    const result = document.querySelector('#result');
+    const practice = {
+      spell: {
+        link: document.querySelector('#spell-link'),
+        description: '先从 cat、hat、mat 开始，听清中间的短音 a，再试着把单词拼出来。'
+      },
+      talk: {
+        link: document.querySelector('#talk-link'),
+        description: '先从「点心时间」开始，练习用 Yes, please. 和 No, thank you. 回应老师的提问。'
+      }
+    };
+
+    form.addEventListener('change', () => result.replaceChildren());
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answers = new FormData(form);
+      const goal = answers.get('goal');
+      const challenge = answers.get('challenge');
+      const recommendation = practice[goal === 'unsure' ? challenge : goal];
+      const link = recommendation.link.cloneNode(true);
+      link.removeAttribute('id');
+      const title = document.createElement('strong');
+      title.textContent = '推荐从这里开始';
+      const reason = document.createElement('p');
+      reason.textContent = recommendation.description;
+      result.replaceChildren(title, reason, link);
+      link.focus();
+    });
+  </script>
 </body>
 </html>
