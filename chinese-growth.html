@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="为孩子设计的中文练习：偏旁拼字、日常对话、成语和古诗。">
-<title>汉字小园 4.0.1</title>
-<link rel="stylesheet" href="./chinese-lessons.css?v=pick">
-<script src="./chinese-vocabulary-data.js?v=300" defer></script>
-<script src="./chinese-lessons.js?v=pick" defer></script>
+<title>汉字小园 4.0.2</title>
+<link rel="stylesheet" href="./chinese-lessons.css?v=302">
+<script src="./chinese-vocabulary-data.js?v=302" defer></script>
+<script src="./chinese-lessons.js?v=302" defer></script>
 </head>
 <body data-area="younger">
 <div class="wrap">
@@ -22,8 +22,8 @@
       </div>
     </section>
     <nav class="area-tabs" aria-label="切换中文学习区">
-      <a href="./chinese-growth.html" aria-current="page"><span aria-hidden="true">🌱</span> 小宝宝学习区 <small>4.0.1</small></a>
-      <a href="./chinese-growth-5.0.1.html" ><span aria-hidden="true">🌳</span> 大宝宝学习区 <small>5.0.1</small></a>
+      <a href="./chinese-growth.html" aria-current="page"><span aria-hidden="true">🌱</span> 小宝宝学习区 <small>4.0.2</small></a>
+      <a href="./chinese-growth-5.0.2.html" ><span aria-hidden="true">🌳</span> 大宝宝学习区 <small>5.0.2</small></a>
     </nav>
     <a class="vocab-entry" href="./chinese-vocabulary.html"><span aria-hidden="true">📚</span> 日常词库 <small id="vocab-entry-count"></small> <span aria-hidden="true">→</span></a>
     <div class="layout">
@@ -33,6 +33,10 @@
         <nav class="activity-switch" id="pinyin-activities" aria-label="拼音练习方式" hidden></nav>
         <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
         <progress id="progress" aria-label="本项完成进度"></progress>
+        <div class="question-picker" id="game-topic-picker" hidden>
+          <label for="game-topic">词语场景</label>
+          <select id="game-topic"></select>
+        </div>
         <div class="question-picker">
           <label id="question-picker-label" for="question-picker">选题</label>
           <select id="question-picker"></select>
