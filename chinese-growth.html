@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="为孩子设计的中文练习：偏旁拼字、日常对话、成语和古诗。">
 <title>汉字小园 4.0.1</title>
-<link rel="stylesheet" href="./chinese-lessons.css?v=flag">
+<link rel="stylesheet" href="./chinese-lessons.css?v=blend">
 <script src="./chinese-vocabulary-data.js?v=300" defer></script>
-<script src="./chinese-lessons.js?v=flag" defer></script>
+<script src="./chinese-lessons.js?v=blend" defer></script>
 </head>
 <body data-area="younger">
 <div class="wrap">
@@ -30,6 +30,7 @@
       <nav id="modes" aria-label="选择练习"></nav>
       <section class="panel" id="exercise-panel" aria-labelledby="mode-title">
         <nav class="activity-switch" id="dialogue-activities" aria-label="对话练习方式" hidden></nav>
+        <nav class="activity-switch" id="pinyin-activities" aria-label="拼音练习方式" hidden></nav>
         <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
         <progress id="progress" aria-label="本项完成进度"></progress>
         <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3><div class="picture-clue" id="picture-clue" hidden></div><div class="sentence" id="sentence" hidden><span id="sentence-before"></span><span id="sentence-after"></span></div></div>
