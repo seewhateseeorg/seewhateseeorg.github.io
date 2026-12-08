@@ -31,8 +31,8 @@ const wordIcons = {购物:'🛒', 钓鱼:'🎣', 看书:'📚', 收玩具:'🧸'
 const fillWord = (scene, picture, before, answer, after, choices, hint, leadIn, guide) => {
   const phrase = before + (guide ? guide.verb + guide.given : '') + answer + after;
   return {
-    context:scene, prompt:'听一听，把答案放进句子。', sentence:[before, after], answer, choices, hint, guide,
-    pictures:[[picture, scene]], pictureChoices:wordIcons, listen:leadIn + phrase,
+    context:scene, prompt:'把答案放进句子。', sentence:[before, after], answer, choices, hint, guide,
+    pictures:[[picture, scene]], pictureChoices:wordIcons, listen:leadIn,
     label:phrase, detail:(guide ? '放进去的字是“' : '放进去的词是“') + answer + '”。', speech:phrase
   };
 };
@@ -181,6 +181,7 @@ let drag = null;
 let suppressPointerClick = false;
 let storyIndex = 0;
 let successAudio;
+let answerSpeechTimer;
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -415,6 +416,7 @@ function endDrag(event) {
 
 function start() {
   clearDrag();
+  window.clearTimeout(answerSpeechTimer);
   window.speechSynthesis?.cancel();
   const question = item();
   const sentence = el('sentence');
@@ -490,7 +492,7 @@ function start() {
   el('result').hidden = true;
   const last = positions[mode] === lessons[mode].items.length - 1;
   const controls = [
-    ['listen', '🔊', '听题'],
+    ['listen', '🔊', question.sentence ? '听语境' : '听题'],
     ['hint', '💡', '提示'],
     ['check', '✓', '检查答案'],
     ['read', '🔊', '听完整答案'],
@@ -508,6 +510,7 @@ function start() {
 }
 
 function speak(message) {
+  window.clearTimeout(answerSpeechTimer);
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
     report('这个浏览器暂时无法播放朗读。', true);
     return;
@@ -582,6 +585,7 @@ function checkAnswer() {
     window.speechSynthesis?.cancel();
     el('celebration').hidden = false;
     playSuccess();
+    answerSpeechTimer = window.setTimeout(() => speak(question.speech), 450);
   }
   report(earned ? '答对了！获得 1 颗星。' : '答对了！这题的星星已经收下啦。');
   updateProgress();
