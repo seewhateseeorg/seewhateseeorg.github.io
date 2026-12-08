@@ -164,20 +164,26 @@
   }
 
   body[data-area=younger] .hero {
-    padding-right:min(34%,230px);
+    padding-right:min(44%,350px);
     background:radial-gradient(ellipse at 92% 80%, #496d45, transparent 55%), #174634;
   }
-  .garden-kid {
-    position:absolute; right:clamp(7px,6vw,54px); bottom:12px; width:153px; height:176px;
+  .garden-play {
+    position:absolute; right:clamp(8px,4vw,38px); bottom:14px; width:304px; height:176px;
     pointer-events:none; transform-origin:bottom right;
   }
-  .garden-kid span,.kid-head i { position:absolute; display:block; }
-  .kid-shadow { background:#294631; opacity:.55; width:135px; height:16px; left:4px; bottom:0; border-radius:50%; }
+  .garden-play span,.garden-play i,.garden-play-ground,.garden-kid,.garden-panda { position:absolute; display:block; }
+  .garden-play-ground { inset:auto 0 0; height:26px; border-radius:50%; background:#6e9356; }
+  .garden-kid { left:0; bottom:4px; width:142px; height:176px; }
   .kid-robe { z-index:1; width:79px; height:69px; left:29px; top:88px; border-radius:24px 24px 15px 15px; background:#e3856c; border-bottom:9px solid #be5548; overflow:hidden; }
   .kid-robe::before { content:""; position:absolute; width:55px; height:54px; left:15px; top:-30px; border-bottom:9px solid #fff3c6; border-right:9px solid #fff3c6; transform:rotate(45deg); }
   .kid-robe::after { content:""; position:absolute; inset:36px 0 auto; height:9px; background:#9d483e; }
-  .kid-sleeve { z-index:2; width:23px; height:41px; left:98px; top:84px; background:#ed9d7b; border-radius:13px; transform:rotate(41deg); }
-  .kid-hand { z-index:2; width:17px; height:23px; left:111px; top:73px; background:#ffd6a9; border:2px solid #dba075; border-radius:11px; transform:rotate(20deg); transform-origin:center bottom; animation:kid-wave 2.3s ease-in-out infinite; }
+  .kid-arm {
+    z-index:2; width:22px; height:50px; top:89px; border-radius:13px; background:#ed9d7b;
+    transform-origin:center 10px;
+  }
+  .kid-arm i { width:19px; height:18px; left:1px; bottom:-7px; border:2px solid #dba075; border-radius:50%; background:#ffd6a9; }
+  .kid-arm.left { left:28px; transform:rotate(24deg); }
+  .kid-arm.right { left:92px; transform:rotate(-31deg); animation:kid-roll 4s infinite; }
   .kid-head { z-index:3; width:92px; height:79px; left:22px; top:17px; border-radius:47% 47% 45% 45%; background:#ffd6a9; border-top:18px solid #302728; }
   .kid-head::before { content:""; position:absolute; inset:-12px 3px auto; height:19px; background:#302728; clip-path:polygon(0 0,100% 0,100% 86%,78% 35%,58% 80%,50% 45%,30% 85%,14% 50%,0 100%); }
   .kid-head i { top:18px; left:23px; width:7px; height:9px; border-radius:50%; background:#322623; box-shadow:38px 0 #322623; }
@@ -187,14 +193,47 @@
   .kid-bun.left { left:16px; } .kid-bun.right { left:91px; }
   .kid-shoe { width:25px; height:18px; top:147px; border-radius:12px 12px 6px 6px; background:#40312d; }
   .kid-shoe.left { left:38px; } .kid-shoe.right { left:75px; }
-  @keyframes kid-wave { 0%,100% { transform:rotate(20deg); } 25%,65% { transform:rotate(49deg); } 45%,83% { transform:rotate(8deg); } }
-  .hero.area-slide { transform:translateX(var(--slide-distance)); opacity:0; transition:transform 160ms ease-in,opacity 160ms ease-in; }
-  @media(max-width:600px) { .garden-kid { transform:scale(.78); } }
-  @media(max-width:420px) {
-    body[data-area=younger] .hero { padding-right:90px; }
-    .garden-kid { transform:scale(.57); }
+  .garden-panda { width:126px; height:148px; right:0; bottom:10px; }
+  .garden-panda-body { width:78px; height:65px; left:24px; top:70px; background:#fff8e7; border-radius:44% 44% 38% 38%; box-shadow:inset 0 -6px #dedbc8; }
+  .garden-panda-ear { width:31px; height:31px; top:9px; border-radius:50%; background:#35333b; }
+  .garden-panda-ear.left { left:17px; } .garden-panda-ear.right { right:16px; }
+  .garden-panda-head { z-index:1; width:94px; height:77px; top:17px; left:16px; border-radius:47%; background:#fff8e7; }
+  .garden-panda-head::before,.garden-panda-head::after {
+    content:""; position:absolute; width:21px; height:29px; top:24px; border-radius:50%;
+    background:radial-gradient(circle at 52% 32%, #fff 0 3px, transparent 3.5px),#35333b;
   }
-  @media(prefers-reduced-motion:reduce) { .kid-hand { animation:none; } .hero.area-slide { transition:none; } }
+  .garden-panda-head::before { left:16px; transform:rotate(22deg); }
+  .garden-panda-head::after { right:16px; transform:rotate(-22deg); }
+  .garden-panda-head i { width:12px; height:8px; left:41px; top:43px; border-radius:50%; background:#35333b; }
+  .garden-panda-head i::after { content:""; position:absolute; width:14px; height:8px; top:5px; left:-1px; border-bottom:2px solid #35333b; border-radius:50%; }
+  .garden-panda-paw { width:22px; height:44px; top:80px; border-radius:14px; background:#35333b; transform-origin:center 9px; }
+  .garden-panda-paw.left { left:25px; transform:rotate(34deg); animation:panda-roll 4s infinite; }
+  .garden-panda-paw.right { right:23px; transform:rotate(-28deg); }
+  .garden-panda-foot { width:28px; height:21px; top:123px; border-radius:52% 52% 38% 38%; background:#35333b; }
+  .garden-panda-foot.left { left:30px; } .garden-panda-foot.right { right:29px; }
+  .garden-ball {
+    z-index:4; bottom:19px; left:111px; width:31px; height:31px; border:2px solid #a34b49; border-radius:50%;
+    background:repeating-linear-gradient(55deg,#f3cb76 0 6px,#e58170 6px 14px,#ffffdf 14px 17px);
+    transform:translateX(31px); animation:ball-roll 4s infinite;
+  }
+  @keyframes kid-roll { 0%,16%,100% { transform:rotate(-31deg); } 9% { transform:rotate(-65deg); } }
+  @keyframes panda-roll { 0%,43%,62%,100% { transform:rotate(34deg); } 52% { transform:rotate(66deg); } }
+  @keyframes ball-roll {
+    0%,100% { transform:translateX(0) rotate(0deg); }
+    45%,54% { transform:translateX(76px) rotate(282deg); }
+  }
+  .hero.area-slide { transform:translateX(var(--slide-distance)); opacity:0; transition:transform 160ms ease-in,opacity 160ms ease-in; }
+  @media(max-width:650px) { .garden-play { transform:scale(.73); } }
+  @media(max-width:480px) {
+    body[data-area=younger] .hero { padding-right:46%; }
+    body[data-area=younger] .hero h1 { font-size:clamp(1.8rem,8vw,2.4rem); }
+    .garden-play { transform:scale(.52); }
+  }
+  @media(max-width:350px) { .garden-play { transform:scale(.42); } }
+  @media(prefers-reduced-motion:reduce) {
+    .garden-play :is(.kid-arm,.garden-panda-paw,.garden-ball) { animation:none; }
+    .hero.area-slide { transition:none; }
+  }
 
   .vocab-entry {
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding:10px 13px;
