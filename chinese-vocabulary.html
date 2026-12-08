@@ -24,12 +24,22 @@
   .pinyin-rule p { margin:4px 0; }
   .pinyin-rule .actions { margin:8px 0 0; }
   .pinyin-rule button { min-height:44px; }
+  .alphabet-panel { margin-top:16px; }
+  .alphabet-panel h2 { margin:0 0 8px; }
+  .alphabet-intro { margin:0 0 10px; }
+  .alphabet-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:7px; margin:14px 0; }
+  .alphabet-card { display:grid; align-content:center; justify-items:center; gap:3px; min-height:72px; padding:6px; background:#f4f6ec; }
+  .alphabet-card strong { font-size:1.42rem; line-height:1.2; }
+  .alphabet-card small { color:var(--muted); font-size:.83rem; }
+  .alphabet-panel details { margin-top:12px; }
+  .alphabet-panel summary { cursor:pointer; font-weight:700; }
+  .alphabet-link { color:var(--green); font-weight:750; }
   .official-links { font-size:.88rem; color:var(--muted); }
   .official-links a { color:var(--green); }
   @media(max-width:700px) { .vocab-content { grid-template-columns:1fr; } }
 </style>
 <script src="./chinese-vocabulary-data.js?v=300" defer></script>
-<script src="./chinese-vocabulary.js?v=300" defer></script>
+<script src="./chinese-vocabulary.js?v=alphabet" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -60,6 +70,7 @@
       </section>
       <section class="panel" id="pinyin-rules" aria-labelledby="rules-title">
         <h2 id="rules-title">普通话怎么拼</h2>
+        <p><a class="alphabet-link" href="#pinyin-alphabet">打开 A–Z 字母表 ↓</a></p>
         <div class="pinyin-rule">
           <strong>声母＋韵母 → 音节</strong>
           <p>m ＋ ā → mā（妈）。带上声调一起读。</p>
@@ -86,6 +97,35 @@
         <p class="official-links">家长参考 <a href="https://www.moe.gov.cn/jyb_xwfb/moe_2082/siju/yywzxxgls/ztzl_yywzgfbz/195802/t19580201_186000.html" target="_blank" rel="noopener">汉语拼音方案</a> · <a href="https://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/201207/t20120717_139437.html" target="_blank" rel="noopener">教育部 · 汉语拼音正词法基本规则</a></p>
       </section>
     </div>
+    <section class="panel alphabet-panel" id="pinyin-alphabet" aria-labelledby="alphabet-title">
+      <h2 id="alphabet-title">拼音字母表 A–Z</h2>
+      <p class="alphabet-intro">拼音用 26 个字母帮我们读汉字。看，<strong>A</strong> 是大写，<strong>a</strong> 是小写，它们是同一个字母。</p>
+      <button class="pill" type="button" data-read="拼音用二十六个字母帮我们读汉字。点一张卡，听听这个字怎么读。" aria-label="听字母表介绍">🔊 听一听</button>
+      <div class="alphabet-grid" id="alphabet-cards" aria-label="字母和例字"></div>
+      <p class="context" id="alphabet-feedback" role="status"></p>
+      <details><summary>字母怎么拼在一起？</summary>
+        <div class="pinyin-rule">
+          <strong>先开个头，再把后面的音连起来</strong>
+          <p>比如 b 是「波」开头的音，o 是后面的韵母，带上第一声，拼成 bō。</p>
+          <div class="actions"><button class="pill" type="button" data-read="波">🔊 bō 波</button></div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>两个字母也能一起当声母</strong>
+          <p>zh、ch、sh 要一起看。听听「猪、车、书」的开头。</p>
+          <div class="actions"><button class="pill" type="button" data-read="猪">zhū 猪</button><button class="pill" type="button" data-read="车">chē 车</button><button class="pill" type="button" data-read="书">shū 书</button></div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>有些音节可以自己站</strong>
+          <p>「安」的拼音 ān 前面没有声母，直接读就好。</p>
+          <div class="actions"><button class="pill" type="button" data-read="安">🔊 ān 安</button></div>
+        </div>
+        <div class="pinyin-rule">
+          <strong>一撇帮我们分开两个音节</strong>
+          <p>看看「皮袄」pí’ǎo，中间的小撇提醒我们分成 pí 和 ǎo 两个音节。</p>
+          <div class="actions"><button class="pill" type="button" data-read="皮袄">🔊 pí’ǎo 皮袄</button></div>
+        </div>
+      </details>
+    </section>
   </main>
   <footer><nav class="language-links" aria-label="练习首页"><a href="/">← 返回练习首页</a></nav></footer>
 </div>
