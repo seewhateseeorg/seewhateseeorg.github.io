@@ -325,3 +325,7 @@
       grid-template-areas:"poem controls"; align-items:start;
     }
   }
+
+  .open-dialogue #choices { display:grid; gap:8px; }
+  .open-dialogue .picture-choice { grid-template-columns:36px minmax(0,1fr); justify-items:start; align-items:center; gap:10px; text-align:left; padding:8px 12px; }
+  .open-dialogue .choice-picture { font-size:1.45rem; }
