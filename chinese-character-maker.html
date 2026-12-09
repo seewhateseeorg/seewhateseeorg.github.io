@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字生成器 · 汉字小园</title>
+<link rel="stylesheet" href="./chinese-lessons.css?v=character-maker">
+<style>
+  .maker { margin:18px 0 28px; }
+  .maker .activity-switch { margin-bottom:12px; }
+  .maker-form { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .maker-form label { display:grid; gap:4px; font-weight:700; }
+  .maker-form select,.maker-form input { width:min(100%,180px); min-height:44px; padding:8px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; }
+  .maker-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:10px; }
+  .maker-card { padding:14px; border:1px solid var(--line); border-radius:14px; background:#f1f4e8; }
+  .maker-card header { min-height:0; }
+  .maker-card ruby { font-size:2.6rem; line-height:1.2; }
+  .maker-card rt { font-size:.86rem; }
+  .maker-card p { margin:8px 0 0; }
+  .maker-card .pill { min-width:45px; padding:8px; }
+</style>
+<script src="./chinese-character-maker.js?v=1" defer></script>
+</head>
+<body><div class="wrap">
+<header><a href="/">← 练习首页</a><a href="./chinese-growth.html">回到汉字小园</a></header>
+<main>
+<section class="hero"><div><h1>汉字生成器</h1><p>拼一拼，找找能组成哪些字。</p></div></section>
+<section class="panel maker" aria-label="查找汉字">
+  <nav class="activity-switch" aria-label="生成方法">
+    <button class="pill" type="button" id="use-parts" aria-pressed="true">🧩 拼部件</button>
+    <button class="pill" type="button" id="use-pinyin" aria-pressed="false">🔤 用拼音</button>
+  </nav>
+  <form class="maker-form" id="parts-form">
+    <label>第一个部件<select id="part-one"></select></label><span aria-hidden="true">＋</span>
+    <label>第二个部件<select id="part-two"></select></label>
+    <button class="pill primary" type="submit">看看能拼成什么</button>
+  </form>
+  <form class="maker-form" id="pinyin-form" hidden>
+    <label>写一个音节<input id="maker-pinyin" type="text" placeholder="如 qing、qīng、qing1" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <button class="pill primary" type="submit">找汉字</button>
+  </form>
+  <p id="maker-status" class="context" role="status"></p>
+  <div id="maker-results" class="maker-results" aria-label="查找结果"></div>
+</section>
+</main></div></body>
+</html>
