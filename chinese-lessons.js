@@ -220,6 +220,9 @@ const vocabularyMode = 8;
 const poemBuildMode = 9;
 const wordDataReady = typeof vocabularyTopics !== 'undefined' && typeof vocabularySentences !== 'undefined';
 const wordTopics = wordDataReady ? vocabularyTopics : [];
+// Append new family questions after the existing exercises to keep saved stars on the same questions.
+const addedFamilyAnswers = new Set(typeof addedFamilyWords === 'undefined' ? [] : addedFamilyWords.map(([word]) => word));
+const isAddedFamilyQuestion = question => question.topicId === 'family' && addedFamilyAnswers.has(question.answer);
 const vocabularyExercises = wordTopics.flatMap(topic => {
   const examples = vocabularySentences[topic.id].split('|');
   return topic.words.map((word, index) => {
@@ -241,7 +244,7 @@ const vocabularyExercises = wordTopics.flatMap(topic => {
     }
     return task;
   });
-});
+}).sort((a, b) => Number(isAddedFamilyQuestion(a)) - Number(isAddedFamilyQuestion(b)));
 const vocabularyDisplayOrder = wordTopics.flatMap(topic => {
   const words = typeof orderedVocabularyWords === 'function' ? orderedVocabularyWords(topic) : topic.words;
   return words.map(word => vocabularyExercises.findIndex(question => question.answer === word));
