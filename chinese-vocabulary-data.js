@@ -1,6 +1,18 @@
 'use strict';
 
 // One word belongs to one topic. The displayed total is computed from these entries.
+const addedFamilyWords = [
+  ['外婆', '外婆给我切了一盘苹果。'],
+  ['外公', '外公陪我去公园看小鸟。'],
+  ['姥姥', '姥姥和我一起包饺子。'],
+  ['姥爷', '姥爷给我讲了一个故事。'],
+  ['舅妈', '舅妈教我折纸船。'],
+  ['舅舅', '舅舅和我一起搭积木。'],
+  ['阿姨', '我见到阿姨，笑着说你好。'],
+  ['婶婶', '婶婶陪我给小花浇水。'],
+  ['叔叔', '叔叔带我到海边玩沙子。']
+];
+
 const vocabularyTopics = [
   {id:'family', icon:'🏠', title:'家人和家里', words:`
     爸爸 妈妈 爷爷 奶奶 哥哥 姐姐 弟弟 妹妹 家人 客厅 卧室 厨房 浴室 阳台 沙发 床铺 枕头 被子 台灯 钥匙`},
@@ -32,13 +44,17 @@ const vocabularyTopics = [
     小猫 小狗 小鸟 小兔 小鸡 小鸭 小羊 小马 小牛 青蛙 乌龟 蝴蝶 蜜蜂 蜗牛 蚂蚁 熊猫 斑马 长颈鹿 袋鼠 企鹅`},
   {id:'feelings', icon:'💬', title:'心情和礼貌', words:`
     开心 难过 生气 害怕 紧张 着急 放心 惊喜 喜欢 谢谢 对不起 没关系 不客气 请问 再见 帮忙 分享 轮流 再说一遍 一起玩`}
-].map(topic => ({...topic, words:topic.words.trim().split(/\s+/)}));
+].map(topic => {
+  const words = topic.words.trim().split(/\s+/);
+  if (topic.id === 'family') words.push(...addedFamilyWords.map(([word]) => word));
+  return {...topic, words};
+});
 
 const vocabularyCount = new Set(vocabularyTopics.flatMap(topic => topic.words)).size;
 
 // The sentences follow each topic's word order. Each contains its target once.
 const vocabularySentences = {
-  family:`爸爸在给我读图画书。|妈妈给我扎辫子。|爷爷戴上眼镜看报纸。|奶奶教我包饺子。|哥哥比我早一年上学。|姐姐教我编手链。|弟弟抱着小熊睡着了。|妹妹学会了自己穿鞋。|周末我和家人一起去公园。|我们在客厅里看电视。|我回卧室睡觉啦。|锅和碗都放在厨房。|洗澡要去浴室。|阳台上晒着衣服。|我们坐在沙发上看动画片。|睡觉前，我把床铺整理好。|我把头轻轻放在枕头上。|晚上冷了，我盖好被子。|写作业的时候，我打开台灯。|开门前，我从包里拿出钥匙。`,
+  family:`爸爸在给我读图画书。|妈妈给我扎辫子。|爷爷戴上眼镜看报纸。|奶奶教我包饺子。|哥哥比我早一年上学。|姐姐教我编手链。|弟弟抱着小熊睡着了。|妹妹学会了自己穿鞋。|周末我和家人一起去公园。|我们在客厅里看电视。|我回卧室睡觉啦。|锅和碗都放在厨房。|洗澡要去浴室。|阳台上晒着衣服。|我们坐在沙发上看动画片。|睡觉前，我把床铺整理好。|我把头轻轻放在枕头上。|晚上冷了，我盖好被子。|写作业的时候，我打开台灯。|开门前，我从包里拿出钥匙。|${addedFamilyWords.map(([, sentence]) => sentence).join('|')}`,
   body:`风把我的头发吹乱了。|闭上眼睛，我们玩猜一猜。|我用耳朵听见鸟叫。|我用鼻子闻到了花香。|张开嘴巴，让我看看你的牙。|我用牙齿把苹果咬成小块。|跑了一会儿，他的脸蛋红红的。|我伸出一根手指数数。|我把豆子放在手掌上。|穿外套时，先把一只胳膊伸进袖子。|我蹲下时，把膝盖弯起来。|小鞋太紧了，挤得脚趾疼。|睡觉前，我要刷牙。|早上起来，我用清水洗脸。|吃饭前，我们去洗手。|玩沙子回来，我去洗澡。|出门前，我拿梳子梳头。|洗完手，我用毛巾擦干。|我把牙膏挤在牙刷上。|我用肥皂搓出好多泡泡。`,
   food:`我用勺子舀了一口米饭。|我把长长的面条吸进嘴里。|我在烤好的面包上抹果酱。|热乎乎的馒头是用面粉做的。|我剥开鸡蛋，里面有蛋黄。|我给麦片倒了一点牛奶。|奶奶把黄豆打成了豆浆。|用清水把苹果冲干净。|我咬了一口红红的苹果。|我剥开黄色的香蕉皮。|切开西瓜，里面红红的。|草莓上有好多小点点。|这串葡萄可以一颗一颗吃。|小兔爱吃长长的胡萝卜。|我把煮熟的土豆压成泥。|玉米棒上长满了黄黄的小粒。|我把饼干掰成两半。|这盒酸奶酸酸甜甜的。|汤太热了，我用勺子舀一点。|我用筷子夹起一块豆腐。`,
   school:`上课时，老师给我们讲故事。|坐在我旁边的同桌借给我一支笔。|放学后，我和班上的同学一起走。|公园里有很多小朋友在玩。|铃声响前，我们回教室坐好。|体育课上，我们到操场跑步。|妈妈在校门外等我放学。|我把课本放进书包。|我用红色彩笔给小花上色。|铅笔写错的地方可以擦掉。|写错了，我用橡皮擦一擦。|我用尺子画一条直线。|老师用粉笔在黑板上写字。|我先做完作业，再出去玩。|早晨见到老师，我说早上好。|我知道答案，就举手。|大家排队，一个接一个上车。|铃响了，我们要上课了。|下课后，我去喝点水。|放学了，我们背着书包回家。`,
@@ -58,7 +74,7 @@ const vocabularySentences = {
 // Display order is independent of the stable word and sentence indexes used for progress.
 function orderedVocabularyWords(topic) {
   if (topic.id !== 'family') return topic.words;
-  const familyPairs = ['妈妈','爸爸','奶奶','爷爷','姐姐','哥哥','妹妹','弟弟'];
+  const familyPairs = ['妈妈','爸爸','奶奶','爷爷','外婆','姥姥','外公','姥爷','舅妈','舅舅','阿姨','婶婶','叔叔','姐姐','哥哥','妹妹','弟弟'];
   const first = familyPairs.filter(word => topic.words.includes(word));
   return [...first, ...topic.words.filter(word => !first.includes(word))];
 }
