@@ -54,3 +54,11 @@ const vocabularySentences = {
   animals:`小猫喵喵叫着，跳上了沙发。|小狗摇着尾巴，汪汪叫。|一只小鸟站在树枝上唱歌。|小兔竖着长耳朵，一蹦一蹦。|小鸡叽叽叫着找妈妈。|小鸭摇摇摆摆走向池塘。|小羊低下头，在草地上吃草。|小马刚学会跟着妈妈跑。|小牛跟在大牛身后。|青蛙蹲在荷叶上呱呱叫。|乌龟把头缩进壳里。|蝴蝶拍着翅膀，从一朵花飞到另一朵。|蜜蜂嗡嗡叫，忙着采花蜜。|蜗牛背着小壳慢慢爬。|一排蚂蚁把小面包屑搬回家。|熊猫黑白相间，爱吃竹子。|斑马身上有黑白条纹。|长颈鹿伸长脖子吃高树上的叶子。|袋鼠用两条后腿跳，肚子上还有一个袋子。|企鹅摇摇摆摆地走在冰上。`,
   feelings:`和朋友见面，我很开心。|喜欢的玩具坏了，我有点难过。|积木被推倒了，我很生气。|听到打雷，我有点害怕。|第一次上台讲话，我有点紧张。|要迟到了，我很着急。|看到妈妈来接我，我就放心了。|打开盒子，里面有一个小惊喜。|我最喜欢那只会转的风车。|朋友把书递给我，我说谢谢。|我碰到了别人，应该说对不起。|朋友轻轻撞到我，道了歉，我说没关系。|别人说谢谢，我回答不客气。|我想问路，先说请问。|放学离开时，我和老师说再见。|箱子太重了，我请姐姐帮忙。|我把饼干分给朋友，一起分享。|只有一个秋千，我们轮流坐。|我刚才没听清，你可以再说一遍吗？|我想和你一起玩积木。`
 };
+
+// Display order is independent of the stable word and sentence indexes used for progress.
+function orderedVocabularyWords(topic) {
+  if (topic.id !== 'family') return topic.words;
+  const familyPairs = ['妈妈','爸爸','奶奶','爷爷','姐姐','哥哥','妹妹','弟弟'];
+  const first = familyPairs.filter(word => topic.words.includes(word));
+  return [...first, ...topic.words.filter(word => !first.includes(word))];
+}
