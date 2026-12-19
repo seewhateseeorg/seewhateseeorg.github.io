@@ -162,6 +162,10 @@
       .language-nav .entry-arrow { display: none; }
       .hero img { height: 11rem; min-height: 0; object-position: center 80%; }
     }
+    .garden-end {display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:18px}
+    .garden-log {color:#57665c;font-size:13px;max-width:64ch}
+    .garden-log summary {font-size:12px;font-weight:400;color:inherit;padding:10px 0}
+    .garden-log p {margin:0 0 8px}
   </style>
   <script>
     const voiceSettings = document.createElement('script');
@@ -193,7 +197,6 @@
         <span class="rain" aria-hidden="true"></span>
       </div>
     </header>
-    <div data-garden-voices></div>
 
     <nav class="language-nav" aria-label="选择学习语言">
       <a href="#english">
@@ -217,11 +220,6 @@
           <li><a href="/phonics-word-game/fixed-collocations-3.3.0.html">Fixed Phrases · 常用搭配</a></li>
         </ul>
       </nav>
-      <aside class="version-notes" aria-label="更新日志">
-        <h3>更新日志 · <time datetime="2026-12-19">2026 年 12 月 19 日</time></h3>
-        <p>新增「更换音色」。英文优先使用 Karen，中文优先使用婷婷。点开首页的音色设置就能试听、切换或恢复默认，选择会保存在当前浏览器。设备没有首选声音时，可查看当前可用的替代音色。</p>
-        <p>听音拼读、日常对话和常用搭配的中文译文支持粤语朗读，文字保持原样。拼音和识字练习继续使用普通话。</p>
-      </aside>
       <aside class="version-notes" aria-labelledby="english-versions">
         <h3 id="english-versions">版本说明 · 英语练习</h3>
         <ul>
@@ -329,6 +327,14 @@
       <a class="return-link" href="#home">↑ 返回选语言</a>
     </section>
 
+    <footer class="garden-end">
+      <details class="garden-log">
+        <summary>更新日志 · <time datetime="2026-12-19">2026 年 12 月 19 日</time></summary>
+        <p>英文优先使用 Karen，中文优先使用婷婷。点击页面右下方的「更换」就能试听、切换或恢复默认，选择会保存在当前浏览器。设备没有首选声音时，可查看当前可用的替代音色。</p>
+        <p>听音拼读、日常对话和常用搭配的中文译文支持粤语朗读，文字保持原样。拼音和识字练习继续使用普通话。</p>
+      </details>
+      <div data-garden-voices></div>
+    </footer>
   </main>
   <div class="ground" aria-hidden="true"></div>
   <script>
